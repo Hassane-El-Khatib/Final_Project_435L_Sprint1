@@ -243,8 +243,7 @@ def get_all_users():
     if "account_status" in request.args:
         filters["account_status"] = Validator.enum(request.args["account_status"], ACCOUNT_STATUSES,
                                                    "account_status")
-    result = [user.to_dict() for user in users.search(exact=filters)]
-    return success(result, "Users retrieved successfully")
+    return success(users.list_public(filters), "Users retrieved successfully")
 
 
 @app.route("/users/<username>", methods=["GET"])

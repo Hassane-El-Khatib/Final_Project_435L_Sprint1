@@ -1,0 +1,59 @@
+Service: users   Label: after   Tool: line_profiler
+Python 3.13.5 on Linux-6.8.0-151-generic-x86_64-with-glibc2.39 (16 CPUs), SQLite 3.45.3
+Workload repeated 20 times; table sizes: action_history=5, assets=8, incidents=4, investigation_notes=1, notifications=3, playbooks=2, response_actions=9, threats=8, users=20008, vulnerabilities=5
+
+Timer unit: 0.001 s
+
+Total time: 0.999442 s
+File: /home/hassane/Desktop/EECE435L/FinalProject/Sprint1/services/users/repository.py
+Function: UserRepository.list_public at line 58
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    58                                               def list_public(self, filters=None):
+    59                                                   """Return users matching the exact filters as public dictionaries, ordered by id.
+    60                                           
+    61                                                   Sprint II optimisation: selects only the public columns (never the password hash) and
+    62                                                   builds the dictionaries straight from plain tuples, instead of creating a User object
+    63                                                   with its hash for every row and converting it afterwards.
+    64                                                   """
+    65        60          0.1      0.0      0.0          filters = filters or {}
+    66        60          0.3      0.0      0.0          self._check_columns(filters)
+    67        60          0.2      0.0      0.0          where = " AND ".join(f"{name} = ?" for name in filters)
+    68        60          0.1      0.0      0.0          sql = f"SELECT {', '.join(PUBLIC_COLUMNS)} FROM users" + (f" WHERE {where}" if where else "")
+    69       120         20.2      0.2      2.0          with Database.session() as connection:
+    70        60         16.0      0.3      1.6              cursor = connection.execute(sql + " ORDER BY user_id", tuple(filters.values()))
+    71        60          0.0      0.0      0.0              cursor.row_factory = None
+    72        60        962.6     16.0     96.3              return [dict(zip(PUBLIC_COLUMNS, row)) for row in cursor]
+
+Total time: 0.00084665 s
+File: /home/hassane/Desktop/EECE435L/FinalProject/Sprint1/services/users/models.py
+Function: User.from_row at line 20
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    20                                               @classmethod
+    21                                               def from_row(cls, row):
+    22                                                   """Build a User from a database row."""
+    23        80          0.8      0.0    100.0          return cls(**{key: row[key] for key in row.keys()})
+
+Total time: 0.000116172 s
+File: /home/hassane/Desktop/EECE435L/FinalProject/Sprint1/services/users/models.py
+Function: User.to_dict at line 29
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    29                                               def to_dict(self):
+    30                                                   """Return the public representation of the user."""
+    31        40          0.0      0.0     31.0          return {
+    32        40          0.0      0.0     10.4              "user_id": self.user_id,
+    33        40          0.0      0.0      9.3              "full_name": self.full_name,
+    34        40          0.0      0.0     12.8              "username": self.username,
+    35        40          0.0      0.0      6.0              "email": self.email,
+    36        40          0.0      0.0      5.9              "department": self.department,
+    37        40          0.0      0.0      5.8              "role": self.role,
+    38        40          0.0      0.0      5.8              "account_status": self.account_status,
+    39        40          0.0      0.0      6.1              "created_at": self.created_at,
+    40        40          0.0      0.0      6.9              "last_login": self.last_login,
+    41                                                   }
+

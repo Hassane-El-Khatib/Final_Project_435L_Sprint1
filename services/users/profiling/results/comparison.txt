@@ -1,0 +1,16 @@
+Before/after comparison for the users service
+Same workload, repeated 20 times, same data set.
+
+request                                 before ms  after ms   change
+list all users                             78.241    44.368   -43.3%
+list users by role                          9.245     6.800   -26.4%
+list active users                          71.065    38.867   -45.3%
+user by username                            1.160     1.394    20.2%
+update own profile                          0.859     0.830    -3.4%
+internal lookup                             0.746     0.672    -9.9%
+password login (bcrypt)                   196.498   194.186    -1.2%
+
+cProfile function calls : 4240461 -> 232461 (-94.5%)
+cProfile total time (s) : 7.7619 -> 5.8828
+tracemalloc peak (KiB)  : 22831.4 -> 22600.6
+RSS peak (MiB)          : 99.08 -> 92.55

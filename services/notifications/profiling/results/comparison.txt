@@ -1,0 +1,16 @@
+Before/after comparison for the notifications service
+Same workload, repeated 20 times, same data set.
+
+request                                 before ms  after ms   change
+inbox of one user                          22.335    15.134   -32.2%
+unread notifications                        9.593     7.424   -22.6%
+admin views a user's inbox                 23.183    14.601   -37.0%
+search critical threat alerts               9.796     9.779    -0.2%
+analyst searches own alerts                 6.610     7.824    18.4%
+open one notification                       0.855     0.811    -5.1%
+mark as read                                0.803     0.699   -13.0%
+
+cProfile function calls : 1707061 -> 548081 (-67.9%)
+cProfile total time (s) : 1.8125 -> 1.2964
+tracemalloc peak (KiB)  : 6308.6 -> 6088.4
+RSS peak (MiB)          : 61.41 -> 59.5

@@ -1,0 +1,67 @@
+Service: users   Label: before   Tool: line_profiler
+Python 3.13.5 on Linux-6.8.0-151-generic-x86_64-with-glibc2.39 (16 CPUs), SQLite 3.45.3
+Workload repeated 20 times; table sizes: action_history=5, assets=8, incidents=4, investigation_notes=1, notifications=3, playbooks=2, response_actions=9, threats=8, users=20008, vulnerabilities=5
+
+Timer unit: 0.001 s
+
+Total time: 5.98275 s
+File: /home/hassane/Desktop/EECE435L/FinalProject/Sprint1/common/base_repository.py
+Function: BaseRepository.search at line 113
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   113                                               def search(self, exact=None, partial=None, order_by=None):
+   114                                                   """Filter with AND: ``exact`` uses ``=``, ``partial`` uses case-insensitive LIKE."""
+   115        60          0.1      0.0      0.0          exact = exact or {}
+   116        60          0.0      0.0      0.0          partial = partial or {}
+   117        60          0.3      0.0      0.0          self._check_columns(list(exact) + list(partial))
+   118        60          0.1      0.0      0.0          conditions = [f"{name} = ?" for name in exact]
+   119        60          0.1      0.0      0.0          conditions += [f"LOWER({name}) LIKE LOWER(?)" for name in partial]
+   120        60          0.1      0.0      0.0          params = list(exact.values()) + [f"%{value}%" for value in partial.values()]
+   121        60          0.0      0.0      0.0          where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
+   122        60          0.0      0.0      0.0          order = order_by or self.id_column
+   123        60       5982.1     99.7    100.0          return self.fetch_all(f"SELECT * FROM {self.table}{where} ORDER BY {order}", tuple(params))
+
+Total time: 5.94089 s
+File: /home/hassane/Desktop/EECE435L/FinalProject/Sprint1/common/base_repository.py
+Function: BaseRepository.fetch_all at line 52
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    52                                               def fetch_all(self, sql, params=()):
+    53                                                   """Run a SELECT and return all rows as models."""
+    54       120         23.8      0.2      0.4          with Database.session() as connection:
+    55        60        896.9     14.9     15.1              rows = connection.execute(sql, params).fetchall()
+    56        60       5020.2     83.7     84.5          return [self._to_model(row) for row in rows]
+
+Total time: 2.97187 s
+File: /home/hassane/Desktop/EECE435L/FinalProject/Sprint1/services/users/models.py
+Function: User.from_row at line 20
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    20                                               @classmethod
+    21                                               def from_row(cls, row):
+    22                                                   """Build a User from a database row."""
+    23    801680       2971.9      0.0    100.0          return cls(**{key: row[key] for key in row.keys()})
+
+Total time: 1.63632 s
+File: /home/hassane/Desktop/EECE435L/FinalProject/Sprint1/services/users/models.py
+Function: User.to_dict at line 29
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    29                                               def to_dict(self):
+    30                                                   """Return the public representation of the user."""
+    31    801640        304.8      0.0     18.6          return {
+    32    801640        168.5      0.0     10.3              "user_id": self.user_id,
+    33    801640        146.1      0.0      8.9              "full_name": self.full_name,
+    34    801640        155.5      0.0      9.5              "username": self.username,
+    35    801640        139.4      0.0      8.5              "email": self.email,
+    36    801640        142.0      0.0      8.7              "department": self.department,
+    37    801640        141.0      0.0      8.6              "role": self.role,
+    38    801640        153.8      0.0      9.4              "account_status": self.account_status,
+    39    801640        136.9      0.0      8.4              "created_at": self.created_at,
+    40    801640        148.2      0.0      9.1              "last_login": self.last_login,
+    41                                                   }
+

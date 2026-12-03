@@ -1,0 +1,63 @@
+Service: users   Label: before   Tool: cProfile
+Python 3.13.5 on Linux-6.8.0-151-generic-x86_64-with-glibc2.39 (16 CPUs), SQLite 3.45.3
+Workload repeated 20 times; table sizes: action_history=5, assets=8, incidents=4, investigation_notes=1, notifications=3, playbooks=2, response_actions=9, threats=8, users=20008, vulnerabilities=5
+
+=== Top 25 functions by cumulative time ===
+         4240461 function calls (4239341 primitive calls) in 7.762 seconds
+
+   Ordered by: cumulative time
+   List reduced from 423 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       20    0.007    0.000    7.762    0.388 profiling.py:95(run_pass)
+      140    0.001    0.000    7.741    0.055 testing.py:204(open)
+      140    0.001    0.000    7.718    0.055 test.py:1062(open)
+      140    0.001    0.000    7.716    0.055 test.py:984(run_wsgi_app)
+      140    0.001    0.000    7.697    0.055 test.py:1230(run_wsgi_app)
+      140    0.001    0.000    7.694    0.055 app.py:1529(__call__)
+      140    0.001    0.000    7.694    0.055 app.py:1479(wsgi_app)
+      140    0.000    0.000    7.673    0.055 app.py:904(full_dispatch_request)
+      140    0.000    0.000    7.662    0.055 app.py:879(dispatch_request)
+       20    0.000    0.000    3.900    0.195 app.py:95(login)
+       20    0.000    0.000    3.789    0.189 auth.py:24(check_password)
+       20    3.789    0.189    3.789    0.189 {built-in method bcrypt._bcrypt.checkpw}
+      120    0.055    0.000    3.760    0.031 auth.py:80(wrapper)
+       60    0.183    0.003    3.655    0.061 app.py:231(get_all_users)
+       60    0.032    0.001    2.634    0.044 base_repository.py:113(search)
+       60    0.228    0.004    2.602    0.043 base_repository.py:52(fetch_all)
+   801680    0.245    0.000    1.608    0.000 base_repository.py:25(_to_model)
+   801680    1.164    0.000    1.363    0.000 models.py:20(from_row)
+       60    0.733    0.012    0.733    0.012 {method 'fetchall' of 'sqlite3.Cursor' objects}
+      140    0.000    0.000    0.648    0.005 responses.py:8(success)
+      140    0.001    0.000    0.647    0.005 __init__.py:138(jsonify)
+      140    0.047    0.000    0.646    0.005 provider.py:189(response)
+      460    0.001    0.000    0.585    0.001 __init__.py:183(dumps)
+      460    0.001    0.000    0.584    0.001 encoder.py:183(encode)
+      180    0.001    0.000    0.583    0.003 provider.py:166(dumps)
+
+
+
+=== Top 15 functions by own (total) time ===
+         4240461 function calls (4239341 primitive calls) in 7.762 seconds
+
+   Ordered by: internal time
+   List reduced from 423 to 15 due to restriction <15>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       20    3.789    0.189    3.789    0.189 {built-in method bcrypt._bcrypt.checkpw}
+   801680    1.164    0.000    1.363    0.000 models.py:20(from_row)
+       60    0.733    0.012    0.733    0.012 {method 'fetchall' of 'sqlite3.Cursor' objects}
+      460    0.583    0.001    0.583    0.001 encoder.py:205(iterencode)
+   801680    0.245    0.000    1.608    0.000 base_repository.py:25(_to_model)
+       60    0.228    0.004    2.602    0.043 base_repository.py:52(fetch_all)
+   801640    0.192    0.000    0.192    0.000 models.py:29(to_dict)
+       60    0.183    0.003    3.655    0.061 app.py:231(get_all_users)
+   801680    0.108    0.000    0.108    0.000 {method 'keys' of 'sqlite3.Row' objects}
+   801680    0.090    0.000    0.090    0.000 models.py:7(__init__)
+      180    0.076    0.000    0.076    0.000 {method 'commit' of 'sqlite3.Connection' objects}
+      120    0.055    0.000    3.760    0.031 auth.py:80(wrapper)
+      140    0.047    0.000    0.646    0.005 provider.py:189(response)
+      360    0.043    0.000    0.043    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+       60    0.032    0.001    2.634    0.044 base_repository.py:113(search)
+
+

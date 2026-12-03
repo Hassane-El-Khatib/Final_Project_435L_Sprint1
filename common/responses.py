@@ -1,6 +1,8 @@
 """Standard success and error response bodies."""
 
-from flask import jsonify
+from http import HTTPStatus
+
+from flask import jsonify, request
 
 
 def success(data=None, message=None, code=200, **extra):
@@ -16,9 +18,22 @@ def success(data=None, message=None, code=200, **extra):
     return jsonify(body), code
 
 
-def error(message, code, errors=None):
-    """Build ``{"status": "error", "message", "errors"?}``."""
-    body = {"status": "error", "message": message}
+def reason(code):
+    """Return the standard reason phrase of an HTTP status code (e.g. 404 -> Not Found)."""
+    try:
+        return HTTPStatus(code).phrase
+    except ValueError:
+        return "Error"
+
+
+def error(message, code, errors=None, **extra):
+    """Build ``{"status": "error", "code", "error", "message", "path", "errors"?, ...}``.
+
+    Every service returns this exact shape for every failure, so a client can rely on
+    ``code`` and ``error`` without parsing the message.
+    """
+    body = {"status": "error", "code": code, "error": reason(code), "message": message, "path": request.path}
     if errors:
         body["errors"] = errors
+    body.update(extra)
     return jsonify(body), code

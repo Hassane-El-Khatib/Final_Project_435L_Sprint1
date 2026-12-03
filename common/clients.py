@@ -2,10 +2,10 @@
 
 import requests
 
-from common.config import SERVICE_KEY, URLS
+from common.config import SERVICE_KEY, SERVICE_TIMEOUT_SECONDS, URLS
 from common.errors import ServiceUnavailableError
 
-TIMEOUT_SECONDS = 3
+TIMEOUT_SECONDS = SERVICE_TIMEOUT_SECONDS
 SERVICE_HEADERS = {"X-Service-Key": SERVICE_KEY}
 
 

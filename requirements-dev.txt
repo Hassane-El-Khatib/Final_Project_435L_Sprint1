@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest
+pytest-cov
+pybuilder
+line_profiler
+memory_profiler

@@ -3,3 +3,5 @@ PyJWT
 bcrypt
 requests
 python-dotenv
+pyotp
+redis

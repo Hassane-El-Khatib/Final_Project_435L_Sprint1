@@ -1,0 +1,12 @@
+[run]
+branch = True
+omit =
+    */tests/*
+    */profiling/*
+    */build.py
+    */build_src/*
+    */target/*
+
+[report]
+show_missing = True
+skip_empty = True

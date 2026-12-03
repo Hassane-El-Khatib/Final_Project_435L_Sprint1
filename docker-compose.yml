@@ -1,0 +1,94 @@
+# SIDRMS - Docker Compose deployment (Sprint II)
+#
+#   cp .env.example .env        (then put real secrets in .env - it is never committed or baked into an image)
+#   docker compose up -d --build
+#   docker compose ps
+#
+# Every service runs in its own container on the private bridge network "sidrms-net" and reaches the
+# others by service name (http://users:5001 ...). The SQLite database lives in the named volume
+# "sidrms-data", mounted at /data in every container, so it survives container removal.
+# Host ports 8001-8009 map to container ports 5001-5009.
+
+name: sidrms
+
+x-service: &service
+  restart: unless-stopped
+  networks: [sidrms-net]
+  volumes:
+    - sidrms-data:/data
+  depends_on:
+    db-init:
+      condition: service_completed_successfully
+  environment: &service-env
+    APP_ENV: ${APP_ENV:-development}
+    JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+    SERVICE_KEY: ${SERVICE_KEY:?Set SERVICE_KEY in .env}
+    JWT_EXPIRY_MINUTES: ${JWT_EXPIRY_MINUTES:-60}
+    DB_PATH: /data/sidrms.db
+    FAULT_INJECTION: ${FAULT_INJECTION:-false}
+    USERS_URL: http://users:5001
+    ASSETS_URL: http://assets:5002
+    INCIDENTS_URL: http://incidents:5003
+    THREATS_URL: http://threats:5004
+    LOGS_URL: http://logs:5005
+    REPORTS_URL: http://reports:5006
+    VULNERABILITIES_URL: http://vulnerabilities:5007
+    NOTIFICATIONS_URL: http://notifications:5008
+    PLAYBOOKS_URL: http://playbooks:5009
+
+services:
+  db-init:
+    build:
+      context: .
+      dockerfile: services/users/Dockerfile
+    image: sidrms-users:2.0.0
+    command: ["python", "-m", "database.init_db", "--if-missing"]
+    environment:
+      DB_PATH: /data/sidrms.db
+    volumes:
+      - sidrms-data:/data
+    networks: [sidrms-net]
+    restart: "no"
+
+  # ---- Hassane El Khatib -------------------------------------------------
+  users:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/users/Dockerfile
+    image: sidrms-users:2.0.0
+    container_name: sidrms-users
+    ports: ["8001:5001"]
+
+  logs:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/logs/Dockerfile
+    image: sidrms-logs:2.0.0
+    container_name: sidrms-logs
+    ports: ["8005:5005"]
+
+  notifications:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/notifications/Dockerfile
+    image: sidrms-notifications:2.0.0
+    container_name: sidrms-notifications
+    ports: ["8008:5008"]
+
+  # ---- Yehia Afesh: assets, incidents, vulnerabilities (added in his branch) ----
+
+  # ---- end Yehia Afesh ------------------------------------------------------
+
+  # ---- Abdul Rahman Habbal: threats, reports, playbooks (added in his branch) ----
+
+  # ---- end Abdul Rahman Habbal ----------------------------------------------
+
+networks:
+  sidrms-net:
+    driver: bridge
+
+volumes:
+  sidrms-data:

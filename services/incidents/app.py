@@ -108,8 +108,7 @@ def get_all_incidents():
         status = Validator.enum(request.args["status"], INCIDENT_FLOW, "status")
     if "severity" in request.args:
         severity = Validator.enum(request.args["severity"], SEVERITIES, "severity")
-    result = [incident.to_dict() for incident in incidents.list_incidents(status, severity)]
-    return success(result, "Incidents retrieved successfully")
+    return success(incidents.list_summaries(status, severity), "Incidents retrieved successfully")
 
 
 @app.route("/incidents/<int:incident_id>", methods=["GET"])

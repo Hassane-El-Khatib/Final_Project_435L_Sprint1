@@ -1,6 +1,7 @@
 """Data access for incidents and investigation notes."""
 
 from common.base_repository import BaseRepository
+from common.db import Database
 from services.incidents.models import Incident, InvestigationNote
 
 SELECT_DETAILS = (
@@ -50,6 +51,45 @@ class IncidentRepository(BaseRepository):
         where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
         sql = f"{SELECT_DETAILS}{where} ORDER BY incidents.created_at DESC, incidents.incident_id DESC"
         return self.fetch_all(sql, tuple(params))
+
+    def list_summaries(self, status=None, severity=None):
+        """Return incidents newest first as ready-to-send dictionaries.
+
+        Sprint II optimisation: profiling showed that more than half of GET /incidents was spent in
+        Python building an Incident object from every sqlite3.Row and converting it back to a
+        dictionary. This reads plain tuples and builds the response dictionaries in one step, with
+        exactly the same keys and values as Incident.to_dict().
+        """
+        conditions = []
+        params = []
+        if status is not None:
+            conditions.append("incidents.status = ?")
+            params.append(status)
+        if severity is not None:
+            conditions.append("incidents.severity = ?")
+            params.append(severity)
+        where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
+        sql = f"{SELECT_DETAILS}{where} ORDER BY incidents.created_at DESC, incidents.incident_id DESC"
+        with Database.session() as connection:
+            cursor = connection.execute(sql, tuple(params))
+            cursor.row_factory = None
+            column = {description[0]: index for index, description in enumerate(cursor.description)}
+            (i_id, i_title, i_desc, i_cat, i_sev, i_status, i_rep, i_rep_name, i_asset, i_asset_name, i_analyst,
+             i_analyst_name, i_created, i_updated, i_resolved, i_notes) = (
+                column[name] for name in ("incident_id", "title", "description", "category", "severity", "status",
+                                          "reporter_id", "reporter_name", "asset_id", "asset_name",
+                                          "assigned_analyst_id", "analyst_name", "created_at", "updated_at",
+                                          "resolved_at", "notes_count"))
+            return [{
+                "incident_id": row[i_id], "title": row[i_title], "description": row[i_desc],
+                "category": row[i_cat], "severity": row[i_sev], "status": row[i_status],
+                "reporter_id": row[i_rep], "reporter_name": row[i_rep_name], "asset_id": row[i_asset],
+                "asset_name": row[i_asset_name],
+                "assigned_analyst": None if row[i_analyst] is None else {"user_id": row[i_analyst],
+                                                                         "full_name": row[i_analyst_name]},
+                "created_at": row[i_created], "updated_at": row[i_updated], "resolved_at": row[i_resolved],
+                "notes_count": row[i_notes],
+            } for row in cursor]
 
     def asset_exists(self, asset_id):
         """Return True if the asset exists."""

@@ -1,0 +1,68 @@
+{
+  "label": "before",
+  "service": "assets",
+  "environment": {
+    "python": "3.12.1",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "cpu_count": 16,
+    "sqlite": "3.43.1",
+    "repeat": 20,
+    "table_rows": {
+      "action_history": 5,
+      "assets": 5008,
+      "incidents": 20004,
+      "investigation_notes": 1,
+      "logs": 0,
+      "notifications": 3,
+      "playbooks": 2,
+      "response_actions": 9,
+      "schema_migrations": 0,
+      "threats": 8,
+      "users": 8,
+      "vulnerabilities": 20005
+    }
+  },
+  "requests": {
+    "asset detail": {
+      "mean_ms": 34.462,
+      "median_ms": 31.843,
+      "p95_ms": 65.734,
+      "samples": 80
+    },
+    "search by name": {
+      "mean_ms": 13.472,
+      "median_ms": 13.533,
+      "p95_ms": 18.788,
+      "samples": 20
+    },
+    "search by department": {
+      "mean_ms": 14.972,
+      "median_ms": 14.937,
+      "p95_ms": 19.432,
+      "samples": 20
+    },
+    "search by ip": {
+      "mean_ms": 9.195,
+      "median_ms": 8.778,
+      "p95_ms": 13.512,
+      "samples": 20
+    },
+    "list inactive assets": {
+      "mean_ms": 33.716,
+      "median_ms": 30.555,
+      "p95_ms": 59.954,
+      "samples": 20
+    }
+  },
+  "cprofile": {
+    "function_calls": 421841,
+    "seconds": 1.7347
+  },
+  "memory": {
+    "tracemalloc_peak_kib": 1581.4,
+    "rss_start_mib": 52.17,
+    "rss_peak_mib": 54.1,
+    "rss_growth_mib": 1.93
+  }
+}

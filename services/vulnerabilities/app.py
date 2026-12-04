@@ -9,6 +9,7 @@ from flask import g, request
 
 from common.app_factory import create_app, run_service
 from common.auth import require_roles
+from common.cache import cache
 from common.clients import log_event, notify_role
 from common.constants import ADMIN, ANALYST, AUDITOR, SEVERITIES, VULN_FLOW
 from common.errors import ConflictError, NotFoundError, ValidationError
@@ -86,6 +87,7 @@ def add_vulnerability():
         "discovery_source": discovery_source,
         "status": "Open",
     })
+    cache.invalidate("vulnerabilities", "assets")
     log_event(g.user["user_id"], "VULN_CREATED",
               f"Vulnerability {vulnerability_id} {cve_id} (CVSS {cvss_score}, {severity}) recorded on {asset_name}",
               "Warning" if severity in ("High", "Critical") else "Information", "vulnerabilities")
@@ -97,6 +99,7 @@ def add_vulnerability():
 
 @app.route("/vulnerabilities", methods=["GET"])
 @require_roles(ADMIN, ANALYST, AUDITOR)
+@cache.cached("vulnerabilities")
 def get_all_vulnerabilities():
     """Retrieve All Vulnerabilities.
 
@@ -114,6 +117,7 @@ def get_all_vulnerabilities():
 
 @app.route("/vulnerabilities/search", methods=["GET"])
 @require_roles(ADMIN, ANALYST, AUDITOR)
+@cache.cached("vulnerabilities")
 def search_vulnerabilities():
     """Search Vulnerabilities.
 
@@ -141,6 +145,7 @@ def search_vulnerabilities():
 
 @app.route("/vulnerabilities/<int:vulnerability_id>", methods=["GET"])
 @require_roles(ADMIN, ANALYST, AUDITOR)
+@cache.cached("vulnerabilities")
 def get_vulnerability(vulnerability_id):
     """Retrieve Specific Vulnerability.
 
@@ -192,6 +197,7 @@ def update_vulnerability(vulnerability_id):
         return success(vulnerability.to_dict(), "No changes were made")
 
     vulnerabilities.update(vulnerability_id, changed)
+    cache.invalidate("vulnerabilities", "assets")
     summary = "; ".join(f"{key} {getattr(vulnerability, key)} -> {value}" for key, value in changed.items())
     log_event(g.user["user_id"], "VULN_UPDATED",
               f"Vulnerability {vulnerability_id} {vulnerability.cve_id} updated: {summary}",
@@ -209,10 +215,21 @@ def delete_vulnerability(vulnerability_id):
     """
     vulnerability = find_vulnerability_or_404(vulnerability_id)
     vulnerabilities.delete(vulnerability_id)
+    cache.invalidate("vulnerabilities", "assets")
     log_event(g.user["user_id"], "VULN_DELETED",
               f"Vulnerability {vulnerability_id} {vulnerability.cve_id} on asset {vulnerability.asset_id} deleted",
               "Warning", "vulnerabilities")
     return success(message=f"Vulnerability {vulnerability_id} ({vulnerability.cve_id}) deleted successfully")
+
+
+@app.route("/vulnerabilities/cache/stats", methods=["GET"])
+@require_roles(ADMIN)
+def vulnerability_cache_stats():
+    """Cache statistics of this instance.
+
+    Developed by: Yehia Afesh
+    """
+    return success(cache.describe(), "Cache statistics retrieved")
 
 
 if __name__ == "__main__":

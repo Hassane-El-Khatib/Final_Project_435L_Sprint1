@@ -1,0 +1,14 @@
+Before/after comparison for the vulnerabilities service
+Same workload, repeated 20 times, same data set.
+
+request                                 before ms  after ms   change
+exact CVE lookup                           16.594     2.342   -85.9%
+partial CVE search                         16.469    13.238   -19.6%
+critical on one asset                      10.074     8.953   -11.1%
+open vulnerabilities                       70.823    64.138    -9.4%
+one vulnerability                           2.985     2.751    -7.8%
+
+cProfile function calls : 1067421 -> 1067561 (0.0%)
+cProfile total time (s) : 3.3751 -> 2.1994
+tracemalloc peak (KiB)  : 15041.5 -> 15040.6
+RSS peak (MiB)          : 65.37 -> 64.65

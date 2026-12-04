@@ -1,0 +1,51 @@
+Service: incidents   Label: after   Tool: memory_profiler and tracemalloc
+Python 3.12.1 on Windows-11-10.0.26300-SP0 (16 CPUs), SQLite 3.43.1
+Workload repeated 10 times; table sizes: action_history=5, assets=8, incidents=10004, investigation_notes=40001, notifications=3, playbooks=2, response_actions=9, schema_migrations=1, threats=8, users=8, vulnerabilities=5
+
+tracemalloc peak for one pass : 20537.4 KiB
+RSS at start / peak (MiB)     : 62.76 / 68.71
+
+Filename: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\services\incidents\repository.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    55   66.160 MiB   64.617 MiB           3       def list_summaries(self, status=None, severity=None):
+    56                                                 """Return incidents newest first as ready-to-send dictionaries.
+    57                                         
+    58                                                 Sprint II optimisation: profiling showed that more than half of GET /incidents was spent in
+    59                                                 Python building an Incident object from every sqlite3.Row and converting it back to a
+    60                                                 dictionary. This reads plain tuples and builds the response dictionaries in one step, with
+    61                                                 exactly the same keys and values as Incident.to_dict().
+    62                                                 """
+    63   66.160 MiB   -1.234 MiB           3           conditions = []
+    64   66.160 MiB   -1.234 MiB           3           params = []
+    65   66.160 MiB   -1.234 MiB           3           if status is not None:
+    66   66.160 MiB    0.000 MiB           1               conditions.append("incidents.status = ?")
+    67   66.160 MiB    0.000 MiB           1               params.append(status)
+    68   66.160 MiB   -1.234 MiB           3           if severity is not None:
+    69   64.926 MiB   -1.234 MiB           1               conditions.append("incidents.severity = ?")
+    70   64.926 MiB    0.000 MiB           1               params.append(severity)
+    71   66.160 MiB    0.000 MiB           3           where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
+    72   66.160 MiB   -1.234 MiB           3           sql = f"{SELECT_DETAILS}{where} ORDER BY incidents.created_at DESC, incidents.incident_id DESC"
+    73   66.199 MiB  -13.152 MiB           6           with Database.session() as connection:
+    74   68.367 MiB    6.586 MiB           3               cursor = connection.execute(sql, tuple(params))
+    75   68.367 MiB   -2.098 MiB           3               cursor.row_factory = None
+    76   68.367 MiB  -35.660 MiB          51               column = {description[0]: index for index, description in enumerate(cursor.description)}
+    77   68.367 MiB   -2.098 MiB           3               (i_id, i_title, i_desc, i_cat, i_sev, i_status, i_rep, i_rep_name, i_asset, i_asset_name, i_analyst,
+    78   68.367 MiB  -44.051 MiB          63                i_analyst_name, i_created, i_updated, i_resolved, i_notes) = (
+    79   68.367 MiB  -69.223 MiB          99                   column[name] for name in ("incident_id", "title", "description", "category", "severity", "status",
+    80                                                                                   "reporter_id", "reporter_name", "asset_id", "asset_name",
+    81                                                                                   "assigned_analyst_id", "analyst_name", "created_at", "updated_at",
+    82                                                                                   "resolved_at", "notes_count"))
+    83   68.383 MiB -10137.660 MiB       29033               return [{
+    84   68.383 MiB -5067.121 MiB       14515                   "incident_id": row[i_id], "title": row[i_title], "description": row[i_desc],
+    85   68.383 MiB -5067.121 MiB       14515                   "category": row[i_cat], "severity": row[i_sev], "status": row[i_status],
+    86   68.383 MiB -5067.121 MiB       14515                   "reporter_id": row[i_rep], "reporter_name": row[i_rep_name], "asset_id": row[i_asset],
+    87   68.383 MiB -5067.121 MiB       14515                   "asset_name": row[i_asset_name],
+    88   68.383 MiB -10132.344 MiB       29028                   "assigned_analyst": None if row[i_analyst] is None else {"user_id": row[i_analyst],
+    89   68.383 MiB -5065.223 MiB       14513                                                                            "full_name": row[i_analyst_name]},
+    90   68.383 MiB -5067.121 MiB       14515                   "created_at": row[i_created], "updated_at": row[i_updated], "resolved_at": row[i_resolved],
+    91   68.383 MiB -5067.121 MiB       14515                   "notes_count": row[i_notes],
+    92   68.383 MiB -5069.219 MiB       14518               } for row in cursor]
+
+

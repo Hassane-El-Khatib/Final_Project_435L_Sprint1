@@ -1,0 +1,63 @@
+Service: vulnerabilities   Label: before   Tool: cProfile
+Python 3.12.1 on Windows-11-10.0.26300-SP0 (16 CPUs), SQLite 3.43.1
+Workload repeated 20 times; table sizes: action_history=5, assets=8, incidents=4, investigation_notes=1, notifications=3, playbooks=2, response_actions=9, threats=8, users=8, vulnerabilities=40005
+
+=== Top 25 functions by cumulative time ===
+         1067421 function calls (1066181 primitive calls) in 3.375 seconds
+
+   Ordered by: cumulative time
+   List reduced from 387 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       20    0.004    0.000    3.375    0.169 profiling.py:95(run_pass)
+      140    0.001    0.000    3.350    0.024 testing.py:204(open)
+      140    0.001    0.000    3.322    0.024 test.py:1062(open)
+      140    0.001    0.000    3.320    0.024 test.py:984(run_wsgi_app)
+      140    0.001    0.000    3.296    0.024 test.py:1230(run_wsgi_app)
+      140    0.001    0.000    3.292    0.024 app.py:1529(__call__)
+      140    0.001    0.000    3.292    0.024 app.py:1479(wsgi_app)
+      140    0.001    0.000    3.266    0.023 app.py:904(full_dispatch_request)
+      140    0.001    0.000    3.253    0.023 app.py:879(dispatch_request)
+      140    0.018    0.000    3.252    0.023 auth.py:80(wrapper)
+      120    0.059    0.000    2.694    0.022 base_repository.py:52(fetch_all)
+      120    1.758    0.015    1.758    0.015 {method 'fetchall' of 'sqlite3.Cursor' objects}
+       20    0.086    0.004    1.601    0.080 app.py:98(get_all_vulnerabilities)
+      100    0.004    0.000    1.562    0.016 app.py:115(search_vulnerabilities)
+      100    0.001    0.000    1.532    0.015 repository.py:43(search_vulnerabilities)
+       20    0.006    0.000    1.169    0.058 repository.py:36(list_vulnerabilities)
+   166480    0.055    0.000    0.577    0.000 base_repository.py:25(_to_model)
+   166480    0.458    0.000    0.522    0.000 models.py:29(from_row)
+      140    0.001    0.000    0.310    0.002 responses.py:8(success)
+      140    0.001    0.000    0.309    0.002 __init__.py:138(jsonify)
+      140    0.016    0.000    0.307    0.002 provider.py:189(response)
+      420    0.001    0.000    0.277    0.001 __init__.py:183(dumps)
+      420    0.001    0.000    0.275    0.001 encoder.py:183(encode)
+      140    0.001    0.000    0.275    0.002 provider.py:166(dumps)
+      420    0.274    0.001    0.274    0.001 encoder.py:205(iterencode)
+
+
+
+=== Top 15 functions by own (total) time ===
+         1067421 function calls (1066181 primitive calls) in 3.375 seconds
+
+   Ordered by: internal time
+   List reduced from 387 to 15 due to restriction <15>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      120    1.758    0.015    1.758    0.015 {method 'fetchall' of 'sqlite3.Cursor' objects}
+   166480    0.458    0.000    0.522    0.000 models.py:29(from_row)
+      420    0.274    0.001    0.274    0.001 encoder.py:205(iterencode)
+      280    0.145    0.001    0.145    0.001 {method 'execute' of 'sqlite3.Connection' objects}
+      140    0.120    0.001    0.120    0.001 {method 'close' of 'sqlite3.Connection' objects}
+       20    0.086    0.004    1.601    0.080 app.py:98(get_all_vulnerabilities)
+      120    0.059    0.000    2.694    0.022 base_repository.py:52(fetch_all)
+   166480    0.057    0.000    0.057    0.000 models.py:42(to_dict)
+   166480    0.055    0.000    0.577    0.000 base_repository.py:25(_to_model)
+   166480    0.035    0.000    0.035    0.000 {method 'keys' of 'sqlite3.Row' objects}
+      280    0.033    0.000    0.033    0.000 {built-in method nt._getfinalpathname}
+   166480    0.029    0.000    0.029    0.000 models.py:14(__init__)
+      140    0.018    0.000    0.020    0.000 {built-in method _sqlite3.connect}
+      140    0.018    0.000    3.252    0.023 auth.py:80(wrapper)
+      140    0.016    0.000    0.307    0.002 provider.py:189(response)
+
+

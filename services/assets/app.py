@@ -7,6 +7,7 @@ from flask import g, request
 
 from common.app_factory import create_app, run_service
 from common.auth import require_roles
+from common.cache import cache
 from common.clients import get_user, log_event
 from common.constants import ADMIN, ANALYST, ASSET_STATUSES, ASSET_TYPES, AUDITOR, SEVERITIES
 from common.errors import ConflictError, NotFoundError, ValidationError
@@ -81,6 +82,7 @@ def add_asset():
     values.setdefault("status", "Active")
 
     asset_id = assets.insert(values)
+    cache.invalidate("assets", "vulnerabilities")
     log_event(g.user["user_id"], "ASSET_CREATED",
               f"Asset {asset_id} {values['asset_name']} ({values['asset_type']}, {values['criticality']}) created",
               "Information", "assets")
@@ -104,6 +106,7 @@ def update_asset(asset_id):
         return success(asset.to_dict(), "No changes were made")
 
     assets.update(asset_id, {**changed, "updated_at": assets.now()})
+    cache.invalidate("assets", "vulnerabilities")
     summary = "; ".join(f"{key} {getattr(asset, key)} -> {value}" for key, value in changed.items())
     log_event(g.user["user_id"], "ASSET_UPDATED", f"Asset {asset_id} {asset.asset_name} updated: {summary}",
               "Information", "assets")
@@ -126,6 +129,7 @@ def delete_asset(asset_id):
             f"Asset {asset_id} has {vulnerability_count} vulnerabilities; delete or resolve them first"
         )
     assets.delete(asset_id)
+    cache.invalidate("assets", "vulnerabilities")
     log_event(g.user["user_id"], "ASSET_DELETED", f"Asset {asset_id} {asset.asset_name} deleted", "Warning",
               "assets")
     return success(message=f"Asset {asset_id} ({asset.asset_name}) deleted successfully")
@@ -133,6 +137,7 @@ def delete_asset(asset_id):
 
 @app.route("/assets", methods=["GET"])
 @require_roles(ADMIN, AUDITOR)
+@cache.cached("assets")
 def get_all_assets():
     """Retrieve All Assets.
 
@@ -149,6 +154,7 @@ def get_all_assets():
 
 @app.route("/assets/search", methods=["GET"])
 @require_roles(ADMIN, ANALYST, AUDITOR)
+@cache.cached("assets")
 def search_assets():
     """Search Assets.
 
@@ -180,17 +186,31 @@ def search_assets():
 
 @app.route("/assets/<int:asset_id>", methods=["GET"])
 @require_roles(ADMIN, ANALYST, AUDITOR)
+@cache.cached("assets")
 def get_asset(asset_id):
     """Retrieve Specific Asset.
 
     Returns the asset with its owner, related incidents and related vulnerabilities.
     Developed by: Yehia Afesh
     """
-    asset = find_asset_or_404(asset_id)
+    details = assets.get_details(asset_id)
+    if details is None:
+        raise NotFoundError(f"Asset {asset_id} not found")
+    asset, related_incidents, related_vulnerabilities = details
     data = asset.to_dict()
-    data["related_incidents"] = assets.related_incidents(asset_id)
-    data["related_vulnerabilities"] = assets.related_vulnerabilities(asset_id)
+    data["related_incidents"] = related_incidents
+    data["related_vulnerabilities"] = related_vulnerabilities
     return success(data, "Asset retrieved successfully")
+
+
+@app.route("/assets/cache/stats", methods=["GET"])
+@require_roles(ADMIN)
+def asset_cache_stats():
+    """Cache statistics: backend, TTL, hits, misses and invalidations of this instance.
+
+    Developed by: Yehia Afesh
+    """
+    return success(cache.describe(), "Cache statistics retrieved")
 
 
 if __name__ == "__main__":

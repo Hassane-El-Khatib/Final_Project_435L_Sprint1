@@ -7,6 +7,7 @@ from flask import g, request
 
 from common.app_factory import create_app, run_service
 from common.auth import deny, require_roles
+from common.cache import cache
 from common.clients import get_user, log_event, notify, notify_role
 from common.constants import (
     ADMIN,
@@ -21,8 +22,10 @@ from common.errors import NotFoundError, ValidationError
 from common.responses import success
 from common.validators import Validator
 from services.incidents.repository import IncidentRepository, NoteRepository
+from services.incidents.saved_items import blueprint as saved_items_blueprint
 
 app = create_app("incidents")
+app.register_blueprint(saved_items_blueprint)
 incidents = IncidentRepository()
 notes = NoteRepository()
 
@@ -83,6 +86,7 @@ def create_incident():
         "asset_id": asset_id,
         "status": "Open",
     })
+    cache.invalidate("assets")
     log_event(g.user["user_id"], "INCIDENT_CREATED",
               f"Incident {incident_id} '{title}' ({severity}, {category}) reported on asset {asset_id}",
               "Critical" if severity == "Critical" else "Information", "incidents")
@@ -108,8 +112,7 @@ def get_all_incidents():
         status = Validator.enum(request.args["status"], INCIDENT_FLOW, "status")
     if "severity" in request.args:
         severity = Validator.enum(request.args["severity"], SEVERITIES, "severity")
-    result = [incident.to_dict() for incident in incidents.list_incidents(status, severity)]
-    return success(result, "Incidents retrieved successfully")
+    return success(incidents.list_summaries(status, severity), "Incidents retrieved successfully")
 
 
 @app.route("/incidents/<int:incident_id>", methods=["GET"])
@@ -187,6 +190,7 @@ def update_incident_status(incident_id):
     if new_status == "Resolved":
         changes["resolved_at"] = now
     incidents.update(incident_id, changes)
+    cache.invalidate("assets")
     log_event(g.user["user_id"], "INCIDENT_STATUS_CHANGED",
               f"Incident {incident_id}: {incident.status} -> {new_status}", "Information", "incidents")
     notify(incident.reporter_id, "Your incident status changed",

@@ -1,0 +1,74 @@
+{
+  "label": "before",
+  "service": "incidents",
+  "environment": {
+    "python": "3.12.1",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "cpu_count": 16,
+    "sqlite": "3.43.1",
+    "repeat": 10,
+    "table_rows": {
+      "action_history": 5,
+      "assets": 8,
+      "incidents": 10004,
+      "investigation_notes": 40001,
+      "logs": 0,
+      "notifications": 3,
+      "playbooks": 2,
+      "response_actions": 9,
+      "schema_migrations": 0,
+      "threats": 8,
+      "users": 8,
+      "vulnerabilities": 5
+    }
+  },
+  "requests": {
+    "list all incidents": {
+      "mean_ms": 121.953,
+      "median_ms": 122.487,
+      "p95_ms": 134.512,
+      "samples": 10
+    },
+    "list open incidents": {
+      "mean_ms": 29.553,
+      "median_ms": 29.104,
+      "p95_ms": 41.04,
+      "samples": 10
+    },
+    "list critical incidents": {
+      "mean_ms": 35.596,
+      "median_ms": 33.362,
+      "p95_ms": 42.504,
+      "samples": 10
+    },
+    "open incident with notes": {
+      "mean_ms": 4.883,
+      "median_ms": 4.936,
+      "p95_ms": 6.1,
+      "samples": 10
+    },
+    "open generated incident": {
+      "mean_ms": 3.743,
+      "median_ms": 3.674,
+      "p95_ms": 4.234,
+      "samples": 10
+    },
+    "add investigation note": {
+      "mean_ms": 18.29,
+      "median_ms": 16.614,
+      "p95_ms": 23.387,
+      "samples": 10
+    }
+  },
+  "cprofile": {
+    "function_calls": 836456,
+    "seconds": 2.2226
+  },
+  "memory": {
+    "tracemalloc_peak_kib": 20538.0,
+    "rss_start_mib": 65.09,
+    "rss_peak_mib": 72.35,
+    "rss_growth_mib": 7.26
+  }
+}

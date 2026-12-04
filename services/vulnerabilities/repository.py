@@ -1,7 +1,11 @@
 """Data access for the vulnerabilities table."""
 
+import re
+
 from common.base_repository import BaseRepository
 from services.vulnerabilities.models import Vulnerability
+
+FULL_CVE = re.compile(r"^CVE-\d{4}-\d{4,7}$")
 
 SELECT_WITH_ASSET = (
     "SELECT vulnerabilities.*, assets.asset_name AS asset_name "
@@ -41,12 +45,23 @@ class VulnerabilityRepository(BaseRepository):
         return self.fetch_all(f"{SELECT_WITH_ASSET} ORDER BY vulnerabilities.vulnerability_id")
 
     def search_vulnerabilities(self, cve_id=None, severity=None, asset_id=None, status=None):
-        """Return vulnerabilities matching every given filter (AND); cve_id is a partial match."""
+        """Return vulnerabilities matching every given filter (AND); cve_id is a partial match.
+
+        Sprint II optimisation: a complete identifier such as CVE-2021-44228 is matched with
+        cve_id = ?, which SQLite answers from the UNIQUE (cve_id, asset_id) index, instead of
+        UPPER(cve_id) LIKE '%...%', which reads and upper-cases every row. Partial values still use LIKE
+        (CVE ids are stored in upper case, so only the search value needs upper-casing).
+        """
         conditions = []
         params = []
         if cve_id is not None:
-            conditions.append("UPPER(vulnerabilities.cve_id) LIKE UPPER(?)")
-            params.append(f"%{cve_id}%")
+            cve_id = cve_id.strip().upper()
+            if FULL_CVE.match(cve_id):
+                conditions.append("vulnerabilities.cve_id = ?")
+                params.append(cve_id)
+            else:
+                conditions.append("UPPER(vulnerabilities.cve_id) LIKE ?")
+                params.append(f"%{cve_id}%")
         if severity is not None:
             conditions.append("vulnerabilities.severity = ?")
             params.append(severity)

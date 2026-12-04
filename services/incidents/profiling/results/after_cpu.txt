@@ -1,0 +1,63 @@
+Service: incidents   Label: after   Tool: cProfile
+Python 3.12.1 on Windows-11-10.0.26300-SP0 (16 CPUs), SQLite 3.43.1
+Workload repeated 10 times; table sizes: action_history=5, assets=8, incidents=10004, investigation_notes=40001, notifications=3, playbooks=2, response_actions=9, schema_migrations=1, threats=8, users=8, vulnerabilities=5
+
+=== Top 25 functions by cumulative time ===
+         111156 function calls (110566 primitive calls) in 1.274 seconds
+
+   Ordered by: cumulative time
+   List reduced from 427 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       10    0.004    0.000    1.274    0.127 profiling.py:95(run_pass)
+       60    0.000    0.000    1.262    0.021 testing.py:204(open)
+       60    0.000    0.000    1.251    0.021 test.py:1062(open)
+       60    0.000    0.000    1.250    0.021 test.py:984(run_wsgi_app)
+       60    0.000    0.000    1.242    0.021 test.py:1230(run_wsgi_app)
+       60    0.000    0.000    1.240    0.021 app.py:1529(__call__)
+       60    0.000    0.000    1.240    0.021 app.py:1479(wsgi_app)
+       60    0.000    0.000    1.230    0.021 app.py:904(full_dispatch_request)
+       60    0.000    0.000    1.225    0.020 app.py:879(dispatch_request)
+       60    0.000    0.000    1.225    0.020 auth.py:80(wrapper)
+       30    0.020    0.001    1.008    0.034 app.py:96(get_all_incidents)
+       30    0.415    0.014    0.702    0.023 repository.py:55(list_summaries)
+      240    0.316    0.001    0.316    0.001 {method 'execute' of 'sqlite3.Connection' objects}
+       60    0.000    0.000    0.288    0.005 responses.py:8(success)
+       60    0.000    0.000    0.288    0.005 __init__.py:138(jsonify)
+       60    0.019    0.000    0.287    0.005 provider.py:189(response)
+      190    0.001    0.000    0.253    0.001 __init__.py:183(dumps)
+      190    0.000    0.000    0.253    0.001 encoder.py:183(encode)
+       70    0.000    0.000    0.252    0.004 provider.py:166(dumps)
+      190    0.252    0.001    0.252    0.001 encoder.py:205(iterencode)
+      600    0.000    0.000    0.169    0.000 {built-in method builtins.next}
+      240    0.000    0.000    0.169    0.001 db.py:42(session)
+       10    0.000    0.000    0.133    0.013 app.py:197(add_investigation_note)
+      120    0.000    0.000    0.109    0.001 contextlib.py:141(__exit__)
+       20    0.000    0.000    0.071    0.004 app.py:114(get_incident)
+
+
+
+=== Top 15 functions by own (total) time ===
+         111156 function calls (110566 primitive calls) in 1.274 seconds
+
+   Ordered by: internal time
+   List reduced from 427 to 15 due to restriction <15>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       30    0.415    0.014    0.702    0.023 repository.py:55(list_summaries)
+      240    0.316    0.001    0.316    0.001 {method 'execute' of 'sqlite3.Connection' objects}
+      190    0.252    0.001    0.252    0.001 encoder.py:205(iterencode)
+      120    0.070    0.001    0.070    0.001 {method 'close' of 'sqlite3.Connection' objects}
+      120    0.039    0.000    0.039    0.000 {method 'commit' of 'sqlite3.Connection' objects}
+      120    0.023    0.000    0.025    0.000 {built-in method _sqlite3.connect}
+       30    0.020    0.001    1.008    0.034 app.py:96(get_all_incidents)
+      240    0.019    0.000    0.019    0.000 {built-in method nt._getfinalpathname}
+       60    0.019    0.000    0.287    0.005 provider.py:189(response)
+2390/2270    0.014    0.000    0.014    0.000 {method 'encode' of 'str' objects}
+       10    0.004    0.000    1.274    0.127 profiling.py:95(run_pass)
+      120    0.004    0.000    0.006    0.000 {built-in method nt.stat}
+      270    0.003    0.000    0.003    0.000 headers.py:124(get)
+    13060    0.002    0.000    0.002    0.000 {built-in method builtins.isinstance}
+      240    0.001    0.000    0.002    0.000 pathlib.py:387(_parse_path)
+
+

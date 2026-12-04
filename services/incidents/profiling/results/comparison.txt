@@ -1,0 +1,15 @@
+Before/after comparison for the incidents service
+Same workload, repeated 10 times, same data set.
+
+request                                 before ms  after ms   change
+list all incidents                        121.953    71.575   -41.3%
+list open incidents                        29.553    17.566   -40.6%
+list critical incidents                    35.596    19.916   -44.0%
+open incident with notes                    4.883     4.183   -14.3%
+open generated incident                     3.743     3.828     2.3%
+add investigation note                     18.290    14.867   -18.7%
+
+cProfile function calls : 836456 -> 111156 (-86.7%)
+cProfile total time (s) : 2.2226 -> 1.2739
+tracemalloc peak (KiB)  : 20538.0 -> 20537.4
+RSS peak (MiB)          : 72.35 -> 68.71

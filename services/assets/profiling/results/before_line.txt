@@ -1,0 +1,76 @@
+Service: assets   Label: before   Tool: line_profiler
+Python 3.12.1 on Windows-11-10.0.26300-SP0 (16 CPUs), SQLite 3.43.1
+Workload repeated 20 times; table sizes: action_history=5, assets=5008, incidents=20004, investigation_notes=1, notifications=3, playbooks=2, response_actions=9, threats=8, users=8, vulnerabilities=20005
+
+Timer unit: 0.001 s
+
+Total time: 0.168201 s
+File: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\services\assets\repository.py
+Function: AssetRepository.get_with_owner at line 33
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    33                                               def get_with_owner(self, asset_id):
+    34                                                   """Return one asset including its owner's name."""
+    35        80        168.2      2.1    100.0          return self.fetch_one(f"{SELECT_WITH_OWNER} WHERE assets.asset_id = ?", (asset_id,))
+
+Total time: 0.446578 s
+File: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\services\assets\repository.py
+Function: AssetRepository.related_incidents at line 69
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    69                                               def related_incidents(self, asset_id):
+    70                                                   """Return a short summary of every incident affecting the asset."""
+    71        80          0.0      0.0      0.0          sql = ("SELECT incident_id, title, severity, status FROM incidents "
+    72                                                          "WHERE asset_id = ? ORDER BY incident_id")
+    73        80        446.5      5.6    100.0          return [dict(row) for row in self._raw(sql, (asset_id,))]
+
+Total time: 0.152264 s
+File: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\services\assets\repository.py
+Function: AssetRepository.related_vulnerabilities at line 75
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    75                                               def related_vulnerabilities(self, asset_id):
+    76                                                   """Return a short summary of every vulnerability found on the asset."""
+    77        80          0.1      0.0      0.1          sql = ("SELECT vulnerability_id, cve_id, title, severity, status FROM vulnerabilities "
+    78                                                          "WHERE asset_id = ? ORDER BY vulnerability_id")
+    79        80        152.2      1.9     99.9          return [dict(row) for row in self._raw(sql, (asset_id,))]
+
+Total time: 0.504364 s
+File: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\common\base_repository.py
+Function: BaseRepository.fetch_all at line 52
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    52                                               def fetch_all(self, sql, params=()):
+    53                                                   """Run a SELECT and return all rows as models."""
+    54       160         96.1      0.6     19.1          with Database.session() as connection:
+    55        80        231.3      2.9     45.9              rows = connection.execute(sql, params).fetchall()
+    56        80        176.9      2.2     35.1          return [self._to_model(row) for row in rows]
+
+Total time: 0.0836343 s
+File: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\services\assets\models.py
+Function: Asset.to_dict at line 29
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    29                                               def to_dict(self):
+    30                                                   """Return the asset as a dictionary."""
+    31     26500         17.7      0.0     21.1          return {
+    32     26500          7.9      0.0      9.4              "asset_id": self.asset_id,
+    33     26500          5.2      0.0      6.2              "asset_name": self.asset_name,
+    34     26500          4.8      0.0      5.8              "asset_type": self.asset_type,
+    35     26500          5.1      0.0      6.1              "ip_address": self.ip_address,
+    36     26500          4.9      0.0      5.9              "operating_system": self.operating_system,
+    37     26500          4.8      0.0      5.7              "owner_id": self.owner_id,
+    38     26500          5.3      0.0      6.3              "owner_name": self.owner_name,
+    39     26500          4.6      0.0      5.5              "department": self.department,
+    40     26500          5.6      0.0      6.7              "location": self.location,
+    41     26500          4.5      0.0      5.4              "criticality": self.criticality,
+    42     26500          4.5      0.0      5.4              "status": self.status,
+    43     26500          4.4      0.0      5.3              "created_at": self.created_at,
+    44     26500          4.4      0.0      5.3              "updated_at": self.updated_at,
+    45                                                   }
+

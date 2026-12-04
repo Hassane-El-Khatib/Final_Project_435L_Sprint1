@@ -1,0 +1,67 @@
+Service: assets   Label: after   Tool: line_profiler
+Python 3.12.1 on Windows-11-10.0.26300-SP0 (16 CPUs), SQLite 3.43.1
+Workload repeated 20 times; table sizes: action_history=5, assets=5008, incidents=20004, investigation_notes=1, notifications=3, playbooks=2, response_actions=9, schema_migrations=1, threats=8, users=8, vulnerabilities=20005
+
+Timer unit: 0.001 s
+
+Total time: 0.212998 s
+File: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\services\assets\repository.py
+Function: AssetRepository.get_details at line 69
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    69                                               def get_details(self, asset_id):
+    70                                                   """Return (asset, related_incidents, related_vulnerabilities) using one connection, or None.
+    71                                           
+    72                                                   Sprint II optimisation: the asset page used three separate connections, and finding the
+    73                                                   incidents of one asset scanned the whole incidents table. Now the three queries share one
+    74                                                   connection and migration 010 adds an index on incidents(asset_id).
+    75                                                   """
+    76       160        104.2      0.7     48.9          with Database.session() as connection:
+    77        80         90.5      1.1     42.5              row = connection.execute(f"{SELECT_WITH_OWNER} WHERE assets.asset_id = ?", (asset_id,)).fetchone()
+    78        80          0.1      0.0      0.0              if row is None:
+    79                                                           return None
+    80       240          8.8      0.0      4.1              incidents = connection.execute(
+    81        80          0.0      0.0      0.0                  "SELECT incident_id, title, severity, status FROM incidents WHERE asset_id = ? ORDER BY incident_id",
+    82       160          1.5      0.0      0.7                  (asset_id,)).fetchall()
+    83       240          3.1      0.0      1.4              vulnerabilities = connection.execute(
+    84        80          0.0      0.0      0.0                  "SELECT vulnerability_id, cve_id, title, severity, status FROM vulnerabilities "
+    85       160          2.5      0.0      1.2                  "WHERE asset_id = ? ORDER BY vulnerability_id", (asset_id,)).fetchall()
+    86        80          2.2      0.0      1.0          return Asset.from_row(row), [dict(r) for r in incidents], [dict(r) for r in vulnerabilities]
+
+Total time: 0.497502 s
+File: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\common\base_repository.py
+Function: BaseRepository.fetch_all at line 52
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    52                                               def fetch_all(self, sql, params=()):
+    53                                                   """Run a SELECT and return all rows as models."""
+    54       160         99.3      0.6     20.0          with Database.session() as connection:
+    55        80        236.3      3.0     47.5              rows = connection.execute(sql, params).fetchall()
+    56        80        161.9      2.0     32.5          return [self._to_model(row) for row in rows]
+
+Total time: 0.0972728 s
+File: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\services\assets\models.py
+Function: Asset.to_dict at line 29
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    29                                               def to_dict(self):
+    30                                                   """Return the asset as a dictionary."""
+    31     26500         20.4      0.0     21.0          return {
+    32     26500         10.1      0.0     10.4              "asset_id": self.asset_id,
+    33     26500          5.4      0.0      5.6              "asset_name": self.asset_name,
+    34     26500          6.3      0.0      6.4              "asset_type": self.asset_type,
+    35     26500          5.2      0.0      5.4              "ip_address": self.ip_address,
+    36     26500          5.3      0.0      5.4              "operating_system": self.operating_system,
+    37     26500          5.2      0.0      5.3              "owner_id": self.owner_id,
+    38     26500          5.4      0.0      5.5              "owner_name": self.owner_name,
+    39     26500          5.5      0.0      5.6              "department": self.department,
+    40     26500          4.5      0.0      4.6              "location": self.location,
+    41     26500          5.0      0.0      5.2              "criticality": self.criticality,
+    42     26500          6.9      0.0      7.1              "status": self.status,
+    43     26500          4.9      0.0      5.1              "created_at": self.created_at,
+    44     26500          7.2      0.0      7.5              "updated_at": self.updated_at,
+    45                                                   }
+

@@ -1,0 +1,2352 @@
+{
+  "info": {
+    "name": "Sprint2_Yehia",
+    "description": "Sprint II requests of Yehia Afesh: HTTP status codes of the assets, incidents and vulnerabilities services, caching and saved investigations.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 Auth helpers (run first)",
+      "description": "Log in once per role and store the tokens in the environment.",
+      "item": [
+        {
+          "name": "Login helper - admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('admin_token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/login",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Stores a token for the other requests. Run this folder first.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"admin\",\n    \"password\": \"Admin@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login helper - analyst1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('analyst_token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/login",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Stores a token for the other requests. Run this folder first.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"analyst1\",\n    \"password\": \"Analyst@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login helper - analyst2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('analyst2_token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/login",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Stores a token for the other requests. Run this folder first.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"analyst2\",\n    \"password\": \"Analyst@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login helper - auditor1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('auditor_token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/login",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Stores a token for the other requests. Run this folder first.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"auditor1\",\n    \"password\": \"Auditor@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login helper - employee1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('employee_token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/login",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Stores a token for the other requests. Run this folder first.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"employee1\",\n    \"password\": \"Employee@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 Assets - HTTP status codes",
+      "description": "Requirement 5 for the assets service.",
+      "item": [
+        {
+          "name": "Yehia Afesh - Assets - 400 Bad Request - missing required fields [S2B-01]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{assets_url}}/assets",
+              "host": [
+                "{{assets_url}}"
+              ],
+              "path": [
+                "assets"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"asset_name\": \"VPN-GW-02\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yehia Afesh - Assets - 401 Unauthorized - no token [S2B-02]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{assets_url}}/assets/1",
+              "host": [
+                "{{assets_url}}"
+              ],
+              "path": [
+                "assets",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Yehia Afesh - Assets - 403 Forbidden - regular user opens an asset [S2B-03]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{assets_url}}/assets/1",
+              "host": [
+                "{{assets_url}}"
+              ],
+              "path": [
+                "assets",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Yehia Afesh - Assets - 404 Not Found - unknown asset [S2B-04]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{assets_url}}/assets/999999",
+              "host": [
+                "{{assets_url}}"
+              ],
+              "path": [
+                "assets",
+                "999999"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Yehia Afesh - Assets - 500 Internal Server Error - fault injection [S2B-05]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 500', () => pm.response.to.have.status(500));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});",
+                  "pm.test('No internal details are exposed', () => {",
+                  "    const text = pm.response.text();",
+                  "    ['Traceback', 'Simulated', 'DB_PATH', 'sqlite', '.py'].forEach(word => pm.expect(text).to.not.include(word));",
+                  "    pm.expect(pm.response.json().error_id).to.match(/^[0-9a-f]{12}$/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "X-Fault-Injection",
+                "value": "500"
+              }
+            ],
+            "url": {
+              "raw": "{{assets_url}}/assets",
+              "host": [
+                "{{assets_url}}"
+              ],
+              "path": [
+                "assets"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Incidents - HTTP status codes",
+      "description": "Requirement 5 for the incidents service.",
+      "item": [
+        {
+          "name": "Yehia Afesh - Incidents - 400 Bad Request - empty body [S2B-06]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{incidents_url}}/incidents",
+              "host": [
+                "{{incidents_url}}"
+              ],
+              "path": [
+                "incidents"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yehia Afesh - Incidents - 401 Unauthorized - invalid token [S2B-07]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer not.a.token"
+              }
+            ],
+            "url": {
+              "raw": "{{incidents_url}}/incidents",
+              "host": [
+                "{{incidents_url}}"
+              ],
+              "path": [
+                "incidents"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Yehia Afesh - Incidents - 403 Forbidden - auditor assigns an incident [S2B-08]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auditor_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{incidents_url}}/incidents/1/assign",
+              "host": [
+                "{{incidents_url}}"
+              ],
+              "path": [
+                "incidents",
+                "1",
+                "assign"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"analyst_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yehia Afesh - Incidents - 404 Not Found - unknown incident [S2B-09]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{incidents_url}}/incidents/999999",
+              "host": [
+                "{{incidents_url}}"
+              ],
+              "path": [
+                "incidents",
+                "999999"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Yehia Afesh - Incidents - 500 Internal Server Error - fault injection [S2B-10]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 500', () => pm.response.to.have.status(500));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});",
+                  "pm.test('No internal details are exposed', () => {",
+                  "    const text = pm.response.text();",
+                  "    ['Traceback', 'Simulated', 'DB_PATH', 'sqlite', '.py'].forEach(word => pm.expect(text).to.not.include(word));",
+                  "    pm.expect(pm.response.json().error_id).to.match(/^[0-9a-f]{12}$/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "X-Fault-Injection",
+                "value": "500"
+              }
+            ],
+            "url": {
+              "raw": "{{incidents_url}}/incidents/1",
+              "host": [
+                "{{incidents_url}}"
+              ],
+              "path": [
+                "incidents",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Vulnerabilities - HTTP status codes",
+      "description": "Requirement 5 for the vulnerabilities service.",
+      "item": [
+        {
+          "name": "Yehia Afesh - Vulnerabilities - 400 Bad Request - field that cannot be updated [S2B-11]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{vulnerabilities_url}}/vulnerabilities/1",
+              "host": [
+                "{{vulnerabilities_url}}"
+              ],
+              "path": [
+                "vulnerabilities",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"Renamed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yehia Afesh - Vulnerabilities - 401 Unauthorized - no token [S2B-12]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{vulnerabilities_url}}/vulnerabilities",
+              "host": [
+                "{{vulnerabilities_url}}"
+              ],
+              "path": [
+                "vulnerabilities"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Yehia Afesh - Vulnerabilities - 403 Forbidden - regular user lists vulnerabilities [S2B-13]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{vulnerabilities_url}}/vulnerabilities",
+              "host": [
+                "{{vulnerabilities_url}}"
+              ],
+              "path": [
+                "vulnerabilities"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Yehia Afesh - Vulnerabilities - 404 Not Found - unknown vulnerability [S2B-14]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{vulnerabilities_url}}/vulnerabilities/999999",
+              "host": [
+                "{{vulnerabilities_url}}"
+              ],
+              "path": [
+                "vulnerabilities",
+                "999999"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Yehia Afesh - Vulnerabilities - 500 Internal Server Error - fault injection [S2B-15]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 500', () => pm.response.to.have.status(500));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});",
+                  "pm.test('No internal details are exposed', () => {",
+                  "    const text = pm.response.text();",
+                  "    ['Traceback', 'Simulated', 'DB_PATH', 'sqlite', '.py'].forEach(word => pm.expect(text).to.not.include(word));",
+                  "    pm.expect(pm.response.json().error_id).to.match(/^[0-9a-f]{12}$/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "X-Fault-Injection",
+                "value": "500"
+              }
+            ],
+            "url": {
+              "raw": "{{vulnerabilities_url}}/vulnerabilities",
+              "host": [
+                "{{vulnerabilities_url}}"
+              ],
+              "path": [
+                "vulnerabilities"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Caching (enhancement)",
+      "description": "Professional enhancement: Caching Mechanism.",
+      "item": [
+        {
+          "name": "Yehia Afesh - Cache - update asset 2 (empties the assets cache) [S2B-16]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{assets_url}}/assets/2",
+              "host": [
+                "{{assets_url}}"
+              ],
+              "path": [
+                "assets",
+                "2"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"location\": \"Floor 2 - {{$timestamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yehia Afesh - Cache - first read is a MISS (database) [S2B-17]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('X-Cache is MISS', () => pm.expect(pm.response.headers.get('X-Cache')).to.eql('MISS'));",
+                  "console.log('Response time (ms):', pm.response.headers.get('X-Response-Time-ms'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{assets_url}}/assets/2",
+              "host": [
+                "{{assets_url}}"
+              ],
+              "path": [
+                "assets",
+                "2"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Yehia Afesh - Cache - second read is a HIT (faster) [S2B-18]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('X-Cache is HIT', () => pm.expect(pm.response.headers.get('X-Cache')).to.eql('HIT'));",
+                  "console.log('Response time (ms):', pm.response.headers.get('X-Response-Time-ms'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{assets_url}}/assets/2",
+              "host": [
+                "{{assets_url}}"
+              ],
+              "path": [
+                "assets",
+                "2"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Yehia Afesh - Cache - another role gets the same cached answer [S2B-19]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('X-Cache is HIT', () => pm.expect(pm.response.headers.get('X-Cache')).to.eql('HIT'));",
+                  "console.log('Response time (ms):', pm.response.headers.get('X-Response-Time-ms'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auditor_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{assets_url}}/assets/2",
+              "host": [
+                "{{assets_url}}"
+              ],
+              "path": [
+                "assets",
+                "2"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Yehia Afesh - Cache - authorisation still applies to cached data (403) [S2B-20]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{assets_url}}/assets/2",
+              "host": [
+                "{{assets_url}}"
+              ],
+              "path": [
+                "assets",
+                "2"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Yehia Afesh - Cache - update invalidates the cached record [S2B-21]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('new_location', pm.response.json().data.location);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{assets_url}}/assets/2",
+              "host": [
+                "{{assets_url}}"
+              ],
+              "path": [
+                "assets",
+                "2"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"location\": \"Floor 3 - {{$timestamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yehia Afesh - Cache - read after the update is a MISS with the new value [S2B-22]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('X-Cache is MISS', () => pm.expect(pm.response.headers.get('X-Cache')).to.eql('MISS'));",
+                  "console.log('Response time (ms):', pm.response.headers.get('X-Response-Time-ms'));",
+                  "pm.test('Fresh data', () => pm.expect(pm.response.json().data.location).to.eql(pm.environment.get('new_location')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{assets_url}}/assets/2",
+              "host": [
+                "{{assets_url}}"
+              ],
+              "path": [
+                "assets",
+                "2"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Yehia Afesh - Cache - vulnerability record read twice (MISS then HIT) [S2B-23]",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({url: pm.environment.get('vulnerabilities_url') + '/vulnerabilities/1',",
+                  "    header: {Authorization: 'Bearer ' + pm.environment.get('analyst_token')}}, () => {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('X-Cache is HIT', () => pm.expect(pm.response.headers.get('X-Cache')).to.eql('HIT'));",
+                  "console.log('Response time (ms):', pm.response.headers.get('X-Response-Time-ms'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{vulnerabilities_url}}/vulnerabilities/1",
+              "host": [
+                "{{vulnerabilities_url}}"
+              ],
+              "path": [
+                "vulnerabilities",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Yehia Afesh - Cache - statistics (assets service) [S2B-24]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Hits recorded', () => pm.expect(pm.response.json().data.hits).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{assets_url}}/assets/cache/stats",
+              "host": [
+                "{{assets_url}}"
+              ],
+              "path": [
+                "assets",
+                "cache",
+                "stats"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Yehia Afesh - Cache - statistics are admin only (403) [S2B-25]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{assets_url}}/assets/cache/stats",
+              "host": [
+                "{{assets_url}}"
+              ],
+              "path": [
+                "assets",
+                "cache",
+                "stats"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Saved investigations (enhancement)",
+      "description": "Professional enhancement: Saved Investigations / Favorites. Run on a freshly reset database.",
+      "item": [
+        {
+          "name": "Yehia Afesh - Saved items - analyst saves an assigned incident [S2B-26]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('saved_incident_id', pm.response.json().data.saved_id);",
+                  "pm.test('Live summary', () => pm.expect(pm.response.json().data.item.available).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{incidents_url}}/saved-items",
+              "host": [
+                "{{incidents_url}}"
+              ],
+              "path": [
+                "saved-items"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"item_type\": \"incident\",\n    \"item_id\": 2,\n    \"note\": \"Follow up on the contractor laptop\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yehia Afesh - Saved items - analyst saves a vulnerability [S2B-27]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{incidents_url}}/saved-items",
+              "host": [
+                "{{incidents_url}}"
+              ],
+              "path": [
+                "saved-items"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"item_type\": \"vulnerability\",\n    \"item_id\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yehia Afesh - Saved items - analyst saves a threat indicator [S2B-28]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{incidents_url}}/saved-items",
+              "host": [
+                "{{incidents_url}}"
+              ],
+              "path": [
+                "saved-items"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"item_type\": \"threat\",\n    \"item_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yehia Afesh - Saved items - the same item twice (409) [S2B-29]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{incidents_url}}/saved-items",
+              "host": [
+                "{{incidents_url}}"
+              ],
+              "path": [
+                "saved-items"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"item_type\": \"vulnerability\",\n    \"item_id\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yehia Afesh - Saved items - record that does not exist (404) [S2B-30]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{incidents_url}}/saved-items",
+              "host": [
+                "{{incidents_url}}"
+              ],
+              "path": [
+                "saved-items"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"item_type\": \"asset\",\n    \"item_id\": 999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yehia Afesh - Saved items - incident assigned to someone else (403) [S2B-31]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{incidents_url}}/saved-items",
+              "host": [
+                "{{incidents_url}}"
+              ],
+              "path": [
+                "saved-items"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"item_type\": \"incident\",\n    \"item_id\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yehia Afesh - Saved items - regular users cannot save (403) [S2B-32]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{incidents_url}}/saved-items",
+              "host": [
+                "{{incidents_url}}"
+              ],
+              "path": [
+                "saved-items"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"item_type\": \"incident\",\n    \"item_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yehia Afesh - Saved items - invalid item type (400) [S2B-33]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{incidents_url}}/saved-items",
+              "host": [
+                "{{incidents_url}}"
+              ],
+              "path": [
+                "saved-items"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"item_type\": \"report\",\n    \"item_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yehia Afesh - Saved items - analyst views the saved list [S2B-34]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Three saved items', () => pm.expect(pm.response.json().count).to.eql(3));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{incidents_url}}/saved-items",
+              "host": [
+                "{{incidents_url}}"
+              ],
+              "path": [
+                "saved-items"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Yehia Afesh - Saved items - filter by type [S2B-35]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{incidents_url}}/saved-items?item_type=threat",
+              "host": [
+                "{{incidents_url}}"
+              ],
+              "path": [
+                "saved-items"
+              ],
+              "query": [
+                {
+                  "key": "item_type",
+                  "value": "threat"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Yehia Afesh - Saved items - another analyst cannot open it (403) [S2B-36]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst2_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{incidents_url}}/saved-items/{{saved_incident_id}}",
+              "host": [
+                "{{incidents_url}}"
+              ],
+              "path": [
+                "saved-items",
+                "{{saved_incident_id}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Yehia Afesh - Saved items - administrator reviews analyst1's list [S2B-37]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{incidents_url}}/saved-items?user_id=2",
+              "host": [
+                "{{incidents_url}}"
+              ],
+              "path": [
+                "saved-items"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "2"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Yehia Afesh - Saved items - administrator cannot remove it (403) [S2B-38]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{incidents_url}}/saved-items/{{saved_incident_id}}",
+              "host": [
+                "{{incidents_url}}"
+              ],
+              "path": [
+                "saved-items",
+                "{{saved_incident_id}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Yehia Afesh - Saved items - owner removes it [S2B-39]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{incidents_url}}/saved-items/{{saved_incident_id}}",
+              "host": [
+                "{{incidents_url}}"
+              ],
+              "path": [
+                "saved-items",
+                "{{saved_incident_id}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Yehia Afesh - Saved items - removed item is gone (404) [S2B-40]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{incidents_url}}/saved-items/{{saved_incident_id}}",
+              "host": [
+                "{{incidents_url}}"
+              ],
+              "path": [
+                "saved-items",
+                "{{saved_incident_id}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "99 MANUAL - 503 when a dependency is down",
+      "description": "Not part of a collection run. Stop the users service for the first three requests; run python -m tools.db_outage start for the last one (then stop).",
+      "item": [
+        {
+          "name": "Yehia Afesh - Assets - 503 Service Unavailable - users service stopped [S2B-41]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 503', () => pm.response.to.have.status(503));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{assets_url}}/assets",
+              "host": [
+                "{{assets_url}}"
+              ],
+              "path": [
+                "assets"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"asset_name\": \"VPN-GW-03\",\n    \"asset_type\": \"Network Device\",\n    \"ip_address\": \"10.0.0.6\",\n    \"department\": \"IT\",\n    \"owner_id\": 1,\n    \"criticality\": \"High\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yehia Afesh - Incidents - 503 Service Unavailable - users service stopped [S2B-42]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 503', () => pm.response.to.have.status(503));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{incidents_url}}/incidents/1/assign",
+              "host": [
+                "{{incidents_url}}"
+              ],
+              "path": [
+                "incidents",
+                "1",
+                "assign"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"analyst_id\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yehia Afesh - Incidents - readiness NOT_READY while users is stopped [S2B-43]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 503', () => pm.response.to.have.status(503));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{incidents_url}}/ready",
+              "host": [
+                "{{incidents_url}}"
+              ],
+              "path": [
+                "ready"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Yehia Afesh - Vulnerabilities - 503 Service Unavailable - database offline [S2B-44]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 503', () => pm.response.to.have.status(503));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{vulnerabilities_url}}/vulnerabilities/3",
+              "host": [
+                "{{vulnerabilities_url}}"
+              ],
+              "path": [
+                "vulnerabilities",
+                "3"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Uses a record the collection never reads, so the answer cannot come from the cache."
+          }
+        }
+      ]
+    }
+  ]
+}

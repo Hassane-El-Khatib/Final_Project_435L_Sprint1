@@ -79,7 +79,55 @@ services:
     ports: ["8008:5008"]
 
   # ---- Yehia Afesh: assets, incidents, vulnerabilities (added in his branch) ----
+  redis:
+    image: redis:7-alpine
+    container_name: sidrms-redis
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--protected-mode", "no"]
+    networks: [sidrms-net]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
 
+  assets:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/assets/Dockerfile
+    image: sidrms-assets:2.0.0
+    container_name: sidrms-assets
+    ports: ["8002:5002"]
+    environment:
+      <<: *service-env
+      REDIS_URL: redis://redis:6379/0
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-60}
+
+  incidents:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/incidents/Dockerfile
+    image: sidrms-incidents:2.0.0
+    container_name: sidrms-incidents
+    ports: ["8003:5003"]
+    environment:
+      <<: *service-env
+      REDIS_URL: redis://redis:6379/0
+
+  vulnerabilities:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/vulnerabilities/Dockerfile
+    image: sidrms-vulnerabilities:2.0.0
+    container_name: sidrms-vulnerabilities
+    ports: ["8007:5007"]
+    environment:
+      <<: *service-env
+      REDIS_URL: redis://redis:6379/0
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-60}
   # ---- end Yehia Afesh ------------------------------------------------------
 
   # ---- Abdul Rahman Habbal: threats, reports, playbooks (added in his branch) ----

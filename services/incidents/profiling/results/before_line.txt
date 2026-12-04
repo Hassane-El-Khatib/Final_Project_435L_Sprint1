@@ -1,0 +1,92 @@
+Service: incidents   Label: before   Tool: line_profiler
+Python 3.12.1 on Windows-11-10.0.26300-SP0 (16 CPUs), SQLite 3.43.1
+Workload repeated 10 times; table sizes: action_history=5, assets=8, incidents=10004, investigation_notes=40001, notifications=3, playbooks=2, response_actions=9, threats=8, users=8, vulnerabilities=5
+
+Timer unit: 0.001 s
+
+Total time: 1.82681 s
+File: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\services\incidents\repository.py
+Function: IncidentRepository.list_incidents at line 40
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    40                                               def list_incidents(self, status=None, severity=None):
+    41                                                   """Return incidents newest first, optionally filtered by status and severity."""
+    42        30          0.0      0.0      0.0          conditions = []
+    43        30          0.0      0.0      0.0          params = []
+    44        30          0.0      0.0      0.0          if status is not None:
+    45        10          0.0      0.0      0.0              conditions.append("incidents.status = ?")
+    46        10          0.0      0.0      0.0              params.append(status)
+    47        30          0.0      0.0      0.0          if severity is not None:
+    48        10          0.0      0.0      0.0              conditions.append("incidents.severity = ?")
+    49        10          0.0      0.0      0.0              params.append(severity)
+    50        30          0.0      0.0      0.0          where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
+    51        30          0.0      0.0      0.0          sql = f"{SELECT_DETAILS}{where} ORDER BY incidents.created_at DESC, incidents.incident_id DESC"
+    52        30       1826.6     60.9    100.0          return self.fetch_all(sql, tuple(params))
+
+Total time: 0.0794498 s
+File: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\services\incidents\repository.py
+Function: IncidentRepository.get_details at line 36
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    36                                               def get_details(self, incident_id):
+    37                                                   """Return one incident with reporter, analyst and asset names."""
+    38        30         79.4      2.6    100.0          return self.fetch_one(f"{SELECT_DETAILS} WHERE incidents.incident_id = ?", (incident_id,))
+
+Total time: 0.0360253 s
+File: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\services\incidents\repository.py
+Function: NoteRepository.for_incident at line 77
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    77                                               def for_incident(self, incident_id):
+    78                                                   """Return all notes of an incident, oldest first."""
+    79        20          0.0      0.0      0.0          sql = ("SELECT investigation_notes.*, users.full_name AS analyst_name FROM investigation_notes "
+    80                                                          "LEFT JOIN users ON users.user_id = investigation_notes.analyst_id "
+    81                                                          "WHERE incident_id = ? ORDER BY created_at, note_id")
+    82        20         36.0      1.8    100.0          return self.fetch_all(sql, (incident_id,))
+
+Total time: 1.85324 s
+File: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\common\base_repository.py
+Function: BaseRepository.fetch_all at line 52
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    52                                               def fetch_all(self, sql, params=()):
+    53                                                   """Run a SELECT and return all rows as models."""
+    54       100         65.1      0.7      3.5          with Database.session() as connection:
+    55        50        684.4     13.7     36.9              rows = connection.execute(sql, params).fetchall()
+    56        50       1103.7     22.1     59.6          return [self._to_model(row) for row in rows]
+
+Total time: 0.650947 s
+File: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\services\incidents\models.py
+Function: Incident.to_dict at line 36
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    36                                               def to_dict(self):
+    37                                                   """Return the incident as a dictionary."""
+    38    145170         40.6      0.0      6.2          analyst = None
+    39    145170         32.4      0.0      5.0          if self.assigned_analyst_id is not None:
+    40    145150         43.3      0.0      6.7              analyst = {"user_id": self.assigned_analyst_id, "full_name": self.analyst_name}
+    41    145170         69.5      0.0     10.7          data = {
+    42    145170         29.9      0.0      4.6              "incident_id": self.incident_id,
+    43    145170         26.8      0.0      4.1              "title": self.title,
+    44    145170         26.7      0.0      4.1              "description": self.description,
+    45    145170         23.9      0.0      3.7              "category": self.category,
+    46    145170         23.0      0.0      3.5              "severity": self.severity,
+    47    145170         23.0      0.0      3.5              "status": self.status,
+    48    145170         24.5      0.0      3.8              "reporter_id": self.reporter_id,
+    49    145170         25.3      0.0      3.9              "reporter_name": self.reporter_name,
+    50    145170         24.7      0.0      3.8              "asset_id": self.asset_id,
+    51    145170         22.8      0.0      3.5              "asset_name": self.asset_name,
+    52    145170         22.6      0.0      3.5              "assigned_analyst": analyst,
+    53    145170         23.4      0.0      3.6              "created_at": self.created_at,
+    54    145170         24.2      0.0      3.7              "updated_at": self.updated_at,
+    55    145170         23.6      0.0      3.6              "resolved_at": self.resolved_at,
+    56                                                   }
+    57    145170         27.5      0.0      4.2          if self.notes_count is not None:
+    58    145170         28.9      0.0      4.4              data["notes_count"] = self.notes_count
+    59    145170         64.3      0.0      9.9          return data
+

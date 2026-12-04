@@ -1,0 +1,77 @@
+Service: vulnerabilities   Label: before   Tool: line_profiler
+Python 3.12.1 on Windows-11-10.0.26300-SP0 (16 CPUs), SQLite 3.43.1
+Workload repeated 20 times; table sizes: action_history=5, assets=8, incidents=4, investigation_notes=1, notifications=3, playbooks=2, response_actions=9, threats=8, users=8, vulnerabilities=40005
+
+Timer unit: 0.001 s
+
+Total time: 1.30602 s
+File: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\services\vulnerabilities\repository.py
+Function: VulnerabilityRepository.search_vulnerabilities at line 43
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    43                                               def search_vulnerabilities(self, cve_id=None, severity=None, asset_id=None, status=None):
+    44                                                   """Return vulnerabilities matching every given filter (AND); cve_id is a partial match."""
+    45       100          0.1      0.0      0.0          conditions = []
+    46       100          0.0      0.0      0.0          params = []
+    47       100          0.0      0.0      0.0          if cve_id is not None:
+    48        80          0.0      0.0      0.0              conditions.append("UPPER(vulnerabilities.cve_id) LIKE UPPER(?)")
+    49        80          0.0      0.0      0.0              params.append(f"%{cve_id}%")
+    50       100          0.0      0.0      0.0          if severity is not None:
+    51        20          0.0      0.0      0.0              conditions.append("vulnerabilities.severity = ?")
+    52        20          0.0      0.0      0.0              params.append(severity)
+    53       100          0.0      0.0      0.0          if asset_id is not None:
+    54        20          0.0      0.0      0.0              conditions.append("vulnerabilities.asset_id = ?")
+    55        20          0.0      0.0      0.0              params.append(asset_id)
+    56       100          0.0      0.0      0.0          if status is not None:
+    57        20          0.0      0.0      0.0              conditions.append("vulnerabilities.status = ?")
+    58        20          0.0      0.0      0.0              params.append(status)
+    59       100          0.1      0.0      0.0          where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
+    60       200       1305.6      6.5    100.0          return self.fetch_all(f"{SELECT_WITH_ASSET}{where} ORDER BY vulnerabilities.vulnerability_id",
+    61       100          0.1      0.0      0.0                                tuple(params))
+
+Total time: 3.06878 s
+File: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\common\base_repository.py
+Function: BaseRepository.fetch_all at line 52
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    52                                               def fetch_all(self, sql, params=()):
+    53                                                   """Run a SELECT and return all rows as models."""
+    54       240        146.6      0.6      4.8          with Database.session() as connection:
+    55       120       1668.2     13.9     54.4              rows = connection.execute(sql, params).fetchall()
+    56       120       1254.0     10.4     40.9          return [self._to_model(row) for row in rows]
+
+Total time: 0.819213 s
+File: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\services\vulnerabilities\models.py
+Function: Vulnerability.from_row at line 29
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    29                                               @classmethod
+    30                                               def from_row(cls, row):
+    31                                                   """Build a Vulnerability from a database row (``asset_name`` is present when joined)."""
+    32    166480        819.2      0.0    100.0          return cls(**{key: row[key] for key in row.keys()})
+
+Total time: 0.413466 s
+File: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\services\vulnerabilities\models.py
+Function: Vulnerability.to_dict at line 42
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    42                                               def to_dict(self):
+    43                                                   """Return the vulnerability as a dictionary."""
+    44    166480         91.7      0.0     22.2          return {
+    45    166480         40.7      0.0      9.8              "vulnerability_id": self.vulnerability_id,
+    46    166480         27.1      0.0      6.6              "title": self.title,
+    47    166480         28.3      0.0      6.8              "description": self.description,
+    48    166480         25.9      0.0      6.3              "cve_id": self.cve_id,
+    49    166480         26.9      0.0      6.5              "cvss_score": self.cvss_score,
+    50    166480         27.1      0.0      6.6              "severity": self.severity,
+    51    166480         42.6      0.0     10.3              "asset": {"asset_id": self.asset_id, "asset_name": self.asset_name},
+    52    166480         26.5      0.0      6.4              "discovery_source": self.discovery_source,
+    53    166480         27.1      0.0      6.6              "status": self.status,
+    54    166480         23.8      0.0      5.7              "created_at": self.created_at,
+    55    166480         25.8      0.0      6.2              "resolved_at": self.resolved_at,
+    56                                                   }
+

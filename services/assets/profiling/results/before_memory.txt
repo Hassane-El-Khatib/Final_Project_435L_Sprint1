@@ -1,0 +1,38 @@
+Service: assets   Label: before   Tool: memory_profiler and tracemalloc
+Python 3.12.1 on Windows-11-10.0.26300-SP0 (16 CPUs), SQLite 3.43.1
+Workload repeated 20 times; table sizes: action_history=5, assets=5008, incidents=20004, investigation_notes=1, notifications=3, playbooks=2, response_actions=9, threats=8, users=8, vulnerabilities=20005
+
+tracemalloc peak for one pass : 1581.4 KiB
+RSS at start / peak (MiB)     : 52.17 / 54.1
+
+Filename: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\services\assets\repository.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    43   53.852 MiB   53.852 MiB           3       def search_assets(self, name=None, asset_type=None, ip=None, department=None, criticality=None,
+    44                                                               status=None):
+    45                                                 """Return assets matching every given filter (AND); name is a partial match."""
+    46   53.852 MiB    0.000 MiB           3           conditions = []
+    47   53.852 MiB    0.000 MiB           3           params = []
+    48   53.852 MiB    0.000 MiB           3           if name is not None:
+    49   53.754 MiB    0.000 MiB           1               conditions.append("LOWER(assets.asset_name) LIKE LOWER(?)")
+    50   53.754 MiB    0.000 MiB           1               params.append(f"%{name}%")
+    51   53.852 MiB    0.000 MiB           3           if asset_type is not None:
+    52                                                     conditions.append("assets.asset_type = ?")
+    53                                                     params.append(asset_type)
+    54   53.852 MiB    0.000 MiB           3           if ip is not None:
+    55   53.852 MiB    0.000 MiB           1               conditions.append("assets.ip_address = ?")
+    56   53.852 MiB    0.000 MiB           1               params.append(ip)
+    57   53.852 MiB    0.000 MiB           3           if department is not None:
+    58   53.785 MiB    0.000 MiB           1               conditions.append("LOWER(assets.department) = LOWER(?)")
+    59   53.785 MiB    0.000 MiB           1               params.append(department)
+    60   53.852 MiB    0.000 MiB           3           if criticality is not None:
+    61   53.785 MiB    0.000 MiB           1               conditions.append("assets.criticality = ?")
+    62   53.785 MiB    0.000 MiB           1               params.append(criticality)
+    63   53.852 MiB    0.000 MiB           3           if status is not None:
+    64                                                     conditions.append("assets.status = ?")
+    65                                                     params.append(status)
+    66   53.852 MiB    0.000 MiB           3           where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
+    67   53.855 MiB    0.004 MiB           3           return self.fetch_all(f"{SELECT_WITH_OWNER}{where} ORDER BY assets.asset_id", tuple(params))
+
+

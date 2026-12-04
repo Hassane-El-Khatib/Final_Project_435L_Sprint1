@@ -1,0 +1,32 @@
+Service: vulnerabilities   Label: before   Tool: memory_profiler and tracemalloc
+Python 3.12.1 on Windows-11-10.0.26300-SP0 (16 CPUs), SQLite 3.43.1
+Workload repeated 20 times; table sizes: action_history=5, assets=8, incidents=4, investigation_notes=1, notifications=3, playbooks=2, response_actions=9, threats=8, users=8, vulnerabilities=40005
+
+tracemalloc peak for one pass : 15041.5 KiB
+RSS at start / peak (MiB)     : 62.11 / 65.37
+
+Filename: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\services\vulnerabilities\repository.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    43   65.840 MiB   55.160 MiB           5       def search_vulnerabilities(self, cve_id=None, severity=None, asset_id=None, status=None):
+    44                                                 """Return vulnerabilities matching every given filter (AND); cve_id is a partial match."""
+    45   65.840 MiB  -10.223 MiB           5           conditions = []
+    46   65.840 MiB  -10.223 MiB           5           params = []
+    47   65.840 MiB  -10.223 MiB           5           if cve_id is not None:
+    48   65.840 MiB   -7.859 MiB           4               conditions.append("UPPER(vulnerabilities.cve_id) LIKE UPPER(?)")
+    49   65.840 MiB   -7.859 MiB           4               params.append(f"%{cve_id}%")
+    50   65.840 MiB  -10.223 MiB           5           if severity is not None:
+    51   63.477 MiB   -2.363 MiB           1               conditions.append("vulnerabilities.severity = ?")
+    52   63.477 MiB    0.000 MiB           1               params.append(severity)
+    53   65.840 MiB   -7.859 MiB           5           if asset_id is not None:
+    54   63.477 MiB   -2.363 MiB           1               conditions.append("vulnerabilities.asset_id = ?")
+    55   63.477 MiB    0.000 MiB           1               params.append(asset_id)
+    56   65.840 MiB   -7.859 MiB           5           if status is not None:
+    57   63.477 MiB   -2.363 MiB           1               conditions.append("vulnerabilities.status = ?")
+    58   63.477 MiB    0.000 MiB           1               params.append(status)
+    59   65.840 MiB   -7.859 MiB           5           where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
+    60   65.840 MiB  -21.941 MiB          10           return self.fetch_all(f"{SELECT_WITH_ASSET}{where} ORDER BY vulnerabilities.vulnerability_id",
+    61   65.840 MiB  -10.223 MiB           5                                 tuple(params))
+
+

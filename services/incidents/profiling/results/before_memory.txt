@@ -1,0 +1,26 @@
+Service: incidents   Label: before   Tool: memory_profiler and tracemalloc
+Python 3.12.1 on Windows-11-10.0.26300-SP0 (16 CPUs), SQLite 3.43.1
+Workload repeated 10 times; table sizes: action_history=5, assets=8, incidents=10004, investigation_notes=40001, notifications=3, playbooks=2, response_actions=9, threats=8, users=8, vulnerabilities=5
+
+tracemalloc peak for one pass : 20538.0 KiB
+RSS at start / peak (MiB)     : 65.09 / 72.35
+
+Filename: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\services\incidents\repository.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    40   71.395 MiB   69.762 MiB           3       def list_incidents(self, status=None, severity=None):
+    41                                                 """Return incidents newest first, optionally filtered by status and severity."""
+    42   71.395 MiB   -3.176 MiB           3           conditions = []
+    43   71.395 MiB   -3.176 MiB           3           params = []
+    44   71.395 MiB   -3.176 MiB           3           if status is not None:
+    45   71.395 MiB    0.000 MiB           1               conditions.append("incidents.status = ?")
+    46   71.395 MiB    0.000 MiB           1               params.append(status)
+    47   71.395 MiB   -3.176 MiB           3           if severity is not None:
+    48   68.219 MiB   -3.176 MiB           1               conditions.append("incidents.severity = ?")
+    49   68.219 MiB    0.000 MiB           1               params.append(severity)
+    50   71.395 MiB    0.000 MiB           3           where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
+    51   71.395 MiB   -3.176 MiB           3           sql = f"{SELECT_DETAILS}{where} ORDER BY incidents.created_at DESC, incidents.incident_id DESC"
+    52   69.297 MiB   -6.645 MiB           3           return self.fetch_all(sql, tuple(params))
+
+

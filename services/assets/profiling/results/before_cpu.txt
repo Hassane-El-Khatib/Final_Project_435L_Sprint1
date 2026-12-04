@@ -1,0 +1,63 @@
+Service: assets   Label: before   Tool: cProfile
+Python 3.12.1 on Windows-11-10.0.26300-SP0 (16 CPUs), SQLite 3.43.1
+Workload repeated 20 times; table sizes: action_history=5, assets=5008, incidents=20004, investigation_notes=1, notifications=3, playbooks=2, response_actions=9, threats=8, users=8, vulnerabilities=20005
+
+=== Top 25 functions by cumulative time ===
+         421841 function calls (420261 primitive calls) in 1.735 seconds
+
+   Ordered by: cumulative time
+   List reduced from 399 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       20    0.002    0.000    1.735    0.087 profiling.py:95(run_pass)
+      160    0.001    0.000    1.704    0.011 testing.py:204(open)
+      160    0.001    0.000    1.666    0.010 test.py:1062(open)
+      160    0.001    0.000    1.663    0.010 test.py:984(run_wsgi_app)
+      160    0.001    0.000    1.632    0.010 test.py:1230(run_wsgi_app)
+      160    0.001    0.000    1.627    0.010 app.py:1529(__call__)
+      160    0.001    0.000    1.626    0.010 app.py:1479(wsgi_app)
+      160    0.001    0.000    1.590    0.010 app.py:904(full_dispatch_request)
+      160    0.001    0.000    1.574    0.010 app.py:879(dispatch_request)
+      160    0.005    0.000    1.572    0.010 auth.py:80(wrapper)
+       80    0.001    0.000    0.988    0.012 app.py:181(get_asset)
+      160    0.002    0.000    0.747    0.005 repository.py:89(_raw)
+       80    0.001    0.000    0.565    0.007 repository.py:69(related_incidents)
+      640    0.524    0.001    0.524    0.001 {method 'execute' of 'sqlite3.Connection' objects}
+       80    0.010    0.000    0.449    0.006 base_repository.py:52(fetch_all)
+     1600    0.001    0.000    0.401    0.000 {built-in method builtins.next}
+      640    0.001    0.000    0.400    0.001 db.py:42(session)
+      240    0.377    0.002    0.377    0.002 {method 'fetchall' of 'sqlite3.Cursor' objects}
+       60    0.003    0.000    0.275    0.005 app.py:150(search_assets)
+       20    0.014    0.001    0.268    0.013 app.py:134(get_all_assets)
+       60    0.001    0.000    0.249    0.004 repository.py:43(search_assets)
+       80    0.000    0.000    0.228    0.003 app.py:26(find_asset_or_404)
+       80    0.000    0.000    0.228    0.003 repository.py:33(get_with_owner)
+       80    0.001    0.000    0.228    0.003 base_repository.py:46(fetch_one)
+      320    0.001    0.000    0.212    0.001 contextlib.py:141(__exit__)
+
+
+
+=== Top 15 functions by own (total) time ===
+         421841 function calls (420261 primitive calls) in 1.735 seconds
+
+   Ordered by: internal time
+   List reduced from 399 to 15 due to restriction <15>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      640    0.524    0.001    0.524    0.001 {method 'execute' of 'sqlite3.Connection' objects}
+      240    0.377    0.002    0.377    0.002 {method 'fetchall' of 'sqlite3.Cursor' objects}
+      320    0.207    0.001    0.207    0.001 {method 'close' of 'sqlite3.Connection' objects}
+    26500    0.086    0.000    0.100    0.000 models.py:24(from_row)
+      640    0.076    0.000    0.076    0.000 {built-in method nt._getfinalpathname}
+      480    0.052    0.000    0.052    0.000 encoder.py:205(iterencode)
+      320    0.044    0.000    0.050    0.000 {built-in method _sqlite3.connect}
+      320    0.016    0.000    0.024    0.000 {built-in method nt.stat}
+       20    0.014    0.001    0.268    0.013 app.py:134(get_all_assets)
+    26500    0.011    0.000    0.011    0.000 models.py:29(to_dict)
+       80    0.010    0.000    0.449    0.006 base_repository.py:52(fetch_all)
+    26500    0.010    0.000    0.110    0.000 base_repository.py:25(_to_model)
+    26500    0.009    0.000    0.009    0.000 {method 'keys' of 'sqlite3.Row' objects}
+    34780    0.007    0.000    0.009    0.000 {built-in method builtins.isinstance}
+    26500    0.005    0.000    0.005    0.000 models.py:7(__init__)
+
+

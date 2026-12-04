@@ -1,0 +1,41 @@
+Service: logs   Label: before   Tool: memory_profiler and tracemalloc
+Python 3.13.5 on Linux-6.8.0-151-generic-x86_64-with-glibc2.39 (16 CPUs), SQLite 3.45.3
+Workload repeated 20 times; table sizes: action_history=5, assets=8, incidents=4, investigation_notes=1, logs=30000, notifications=3, playbooks=2, response_actions=9, threats=8, users=8, vulnerabilities=5
+
+tracemalloc peak for one pass : 3966.2 KiB
+RSS at start / peak (MiB)     : 54.92 / 55.05
+
+Filename: /home/hassane/Desktop/EECE435L/FinalProject/Sprint1/services/logs/repository.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    36   55.031 MiB   55.023 MiB           5       def filter_logs(self, user_id=None, action=None, severity=None, related_service=None,
+    37                                                             date=None, date_from=None, date_to=None):
+    38                                                 """Return logs matching every given filter (AND), newest first."""
+    39   55.031 MiB    0.000 MiB           5           conditions = []
+    40   55.031 MiB    0.000 MiB           5           params = []
+    41   55.031 MiB    0.000 MiB           5           if user_id is not None:
+    42   55.031 MiB    0.000 MiB           1               conditions.append("logs.user_id = ?")
+    43   55.031 MiB    0.000 MiB           1               params.append(user_id)
+    44   55.031 MiB    0.000 MiB           5           if action is not None:
+    45   55.031 MiB    0.000 MiB           1               conditions.append("logs.action = ?")
+    46   55.031 MiB    0.000 MiB           1               params.append(action)
+    47   55.031 MiB    0.000 MiB           5           if severity is not None:
+    48   55.031 MiB    0.000 MiB           1               conditions.append("logs.severity = ?")
+    49   55.031 MiB    0.000 MiB           1               params.append(severity)
+    50   55.031 MiB    0.000 MiB           5           if related_service is not None:
+    51                                                     conditions.append("logs.related_service = ?")
+    52                                                     params.append(related_service)
+    53   55.031 MiB    0.000 MiB           5           if date is not None:
+    54   55.031 MiB    0.000 MiB           2               conditions.append("date(logs.timestamp) = ?")
+    55   55.031 MiB    0.000 MiB           2               params.append(date)
+    56   55.031 MiB    0.000 MiB           5           if date_from is not None:
+    57   55.031 MiB    0.000 MiB           2               conditions.append("date(logs.timestamp) >= ?")
+    58   55.031 MiB    0.000 MiB           2               params.append(date_from)
+    59   55.031 MiB    0.000 MiB           5           if date_to is not None:
+    60   55.031 MiB    0.000 MiB           2               conditions.append("date(logs.timestamp) <= ?")
+    61   55.031 MiB    0.000 MiB           2               params.append(date_to)
+    62   55.031 MiB    0.000 MiB           5           where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
+    63   55.031 MiB    0.008 MiB           5           return self.fetch_all(SELECT_WITH_USERNAME + where + NEWEST_FIRST, tuple(params))
+
+

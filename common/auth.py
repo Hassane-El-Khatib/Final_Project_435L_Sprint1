@@ -14,6 +14,7 @@ from common.errors import AuthError, ForbiddenError
 
 ALGORITHM = "HS256"
 SERVICE_ROLE = "SERVICE"
+MFA_PENDING = "mfa_pending"
 
 
 def hash_password(plain):
@@ -26,13 +27,25 @@ def check_password(plain, hashed):
     return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
 
 
-def create_token(user_id, username, role):
-    """Return a signed JWT that expires after JWT_EXPIRY_MINUTES."""
+def create_token(user_id, username, role, **claims):
+    """Return a signed JWT that expires after JWT_EXPIRY_MINUTES (extra claims are added as given)."""
     payload = {
         "user_id": user_id,
         "username": username,
         "role": role,
         "exp": datetime.now(timezone.utc) + timedelta(minutes=JWT_EXPIRY_MINUTES),
+    }
+    payload.update(claims)
+    return jwt.encode(payload, JWT_SECRET, algorithm=ALGORITHM)
+
+
+def create_mfa_pending_token(user_id, username, minutes=5):
+    """Return a short-lived token that only proves the password step of an MFA login."""
+    payload = {
+        "user_id": user_id,
+        "username": username,
+        "type": MFA_PENDING,
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=minutes),
     }
     return jwt.encode(payload, JWT_SECRET, algorithm=ALGORITHM)
 
@@ -67,10 +80,14 @@ def authenticate():
         _log_violation(None, f"Request without authentication token to {request.method} {request.path}")
         raise AuthError("Authentication required")
     try:
-        return decode_token(token)
+        payload = decode_token(token)
     except AuthError:
         _log_violation(None, f"Invalid or expired token used on {request.method} {request.path}")
         raise
+    if payload.get("type") == MFA_PENDING:
+        _log_violation(payload.get("user_id"), f"MFA-pending token used on {request.method} {request.path}")
+        raise AuthError("Multi-factor verification is not complete; use this token only on /users/login/mfa")
+    return payload
 
 
 def require_roles(*roles):

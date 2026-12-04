@@ -1,0 +1,63 @@
+Service: notifications   Label: after   Tool: cProfile
+Python 3.13.5 on Linux-6.8.0-151-generic-x86_64-with-glibc2.39 (16 CPUs), SQLite 3.45.3
+Workload repeated 20 times; table sizes: action_history=5, assets=8, incidents=4, investigation_notes=1, notifications=40003, playbooks=2, response_actions=9, schema_migrations=2, threats=8, users=8, vulnerabilities=5
+
+=== Top 25 functions by cumulative time ===
+         548081 function calls (546881 primitive calls) in 1.296 seconds
+
+   Ordered by: cumulative time
+   List reduced from 382 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       20    0.004    0.000    1.296    0.065 profiling.py:95(run_pass)
+      140    0.001    0.000    1.276    0.009 testing.py:204(open)
+      140    0.001    0.000    1.254    0.009 test.py:1062(open)
+      140    0.001    0.000    1.252    0.009 test.py:984(run_wsgi_app)
+      140    0.001    0.000    1.233    0.009 test.py:1230(run_wsgi_app)
+      140    0.000    0.000    1.230    0.009 app.py:1529(__call__)
+      140    0.001    0.000    1.230    0.009 app.py:1479(wsgi_app)
+      140    0.000    0.000    1.208    0.009 app.py:904(full_dispatch_request)
+      140    0.000    0.000    1.198    0.009 app.py:879(dispatch_request)
+      140    0.018    0.000    1.196    0.009 auth.py:80(wrapper)
+       60    0.001    0.000    0.742    0.012 app.py:76(get_user_notifications)
+       60    0.494    0.008    0.528    0.009 repository.py:41(inbox)
+       40    0.009    0.000    0.395    0.010 app.py:126(search_notifications)
+       40    0.002    0.000    0.319    0.008 base_repository.py:113(search)
+       40    0.013    0.000    0.317    0.008 base_repository.py:52(fetch_all)
+      140    0.000    0.000    0.264    0.002 responses.py:8(success)
+      140    0.000    0.000    0.264    0.002 __init__.py:138(jsonify)
+      140    0.016    0.000    0.263    0.002 provider.py:189(response)
+      420    0.001    0.000    0.242    0.001 __init__.py:183(dumps)
+      420    0.001    0.000    0.240    0.001 encoder.py:183(encode)
+      140    0.000    0.000    0.240    0.002 provider.py:166(dumps)
+      420    0.239    0.001    0.239    0.001 encoder.py:205(iterencode)
+       40    0.113    0.003    0.113    0.003 {method 'fetchall' of 'sqlite3.Cursor' objects}
+    63000    0.013    0.000    0.111    0.000 base_repository.py:25(_to_model)
+      400    0.101    0.000    0.101    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+
+
+
+=== Top 15 functions by own (total) time ===
+         548081 function calls (546881 primitive calls) in 1.296 seconds
+
+   Ordered by: internal time
+   List reduced from 382 to 15 due to restriction <15>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       60    0.494    0.008    0.528    0.009 repository.py:41(inbox)
+      420    0.239    0.001    0.239    0.001 encoder.py:205(iterencode)
+       40    0.113    0.003    0.113    0.003 {method 'fetchall' of 'sqlite3.Cursor' objects}
+      400    0.101    0.000    0.101    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+    63000    0.083    0.000    0.098    0.000 models.py:19(from_row)
+      140    0.018    0.000    1.196    0.009 auth.py:80(wrapper)
+      140    0.016    0.000    0.263    0.002 provider.py:189(response)
+    63000    0.014    0.000    0.014    0.000 models.py:28(to_dict)
+    63000    0.013    0.000    0.111    0.000 base_repository.py:25(_to_model)
+      140    0.013    0.000    0.013    0.000 {method 'close' of 'sqlite3.Connection' objects}
+       40    0.013    0.000    0.317    0.008 base_repository.py:52(fetch_all)
+       40    0.009    0.000    0.395    0.010 app.py:126(search_notifications)
+    63000    0.008    0.000    0.008    0.000 {method 'keys' of 'sqlite3.Row' objects}
+    63000    0.007    0.000    0.007    0.000 models.py:7(__init__)
+      140    0.006    0.000    0.007    0.000 {built-in method _sqlite3.connect}
+
+

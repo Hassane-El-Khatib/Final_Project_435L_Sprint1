@@ -1,0 +1,64 @@
+Service: logs   Label: before   Tool: line_profiler
+Python 3.13.5 on Linux-6.8.0-151-generic-x86_64-with-glibc2.39 (16 CPUs), SQLite 3.45.3
+Workload repeated 20 times; table sizes: action_history=5, assets=8, incidents=4, investigation_notes=1, logs=30000, notifications=3, playbooks=2, response_actions=9, threats=8, users=8, vulnerabilities=5
+
+Timer unit: 0.001 s
+
+Total time: 1.1331 s
+File: /home/hassane/Desktop/EECE435L/FinalProject/Sprint1/services/logs/repository.py
+Function: LogRepository.filter_logs at line 36
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    36                                               def filter_logs(self, user_id=None, action=None, severity=None, related_service=None,
+    37                                                               date=None, date_from=None, date_to=None):
+    38                                                   """Return logs matching every given filter (AND), newest first."""
+    39       100          0.1      0.0      0.0          conditions = []
+    40       100          0.0      0.0      0.0          params = []
+    41       100          0.0      0.0      0.0          if user_id is not None:
+    42        20          0.0      0.0      0.0              conditions.append("logs.user_id = ?")
+    43        20          0.0      0.0      0.0              params.append(user_id)
+    44       100          0.0      0.0      0.0          if action is not None:
+    45        20          0.0      0.0      0.0              conditions.append("logs.action = ?")
+    46        20          0.0      0.0      0.0              params.append(action)
+    47       100          0.0      0.0      0.0          if severity is not None:
+    48        20          0.0      0.0      0.0              conditions.append("logs.severity = ?")
+    49        20          0.0      0.0      0.0              params.append(severity)
+    50       100          0.0      0.0      0.0          if related_service is not None:
+    51                                                       conditions.append("logs.related_service = ?")
+    52                                                       params.append(related_service)
+    53       100          0.0      0.0      0.0          if date is not None:
+    54        40          0.0      0.0      0.0              conditions.append("date(logs.timestamp) = ?")
+    55        40          0.0      0.0      0.0              params.append(date)
+    56       100          0.0      0.0      0.0          if date_from is not None:
+    57        40          0.0      0.0      0.0              conditions.append("date(logs.timestamp) >= ?")
+    58        40          0.0      0.0      0.0              params.append(date_from)
+    59       100          0.0      0.0      0.0          if date_to is not None:
+    60        40          0.0      0.0      0.0              conditions.append("date(logs.timestamp) <= ?")
+    61        40          0.0      0.0      0.0              params.append(date_to)
+    62       100          0.1      0.0      0.0          where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
+    63       100       1132.6     11.3    100.0          return self.fetch_all(SELECT_WITH_USERNAME + where + NEWEST_FIRST, tuple(params))
+
+Total time: 1.31754 s
+File: /home/hassane/Desktop/EECE435L/FinalProject/Sprint1/common/base_repository.py
+Function: BaseRepository.fetch_all at line 52
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    52                                               def fetch_all(self, sql, params=()):
+    53                                                   """Run a SELECT and return all rows as models."""
+    54       240         33.1      0.1      2.5          with Database.session() as connection:
+    55       120        550.4      4.6     41.8              rows = connection.execute(sql, params).fetchall()
+    56       120        734.1      6.1     55.7          return [self._to_model(row) for row in rows]
+
+Total time: 0.38768 s
+File: /home/hassane/Desktop/EECE435L/FinalProject/Sprint1/services/logs/models.py
+Function: Log.from_row at line 18
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    18                                               @classmethod
+    19                                               def from_row(cls, row):
+    20                                                   """Build a Log from a database row (``username`` is present when joined with users)."""
+    21    140420        387.7      0.0    100.0          return cls(**{key: row[key] for key in row.keys()})
+

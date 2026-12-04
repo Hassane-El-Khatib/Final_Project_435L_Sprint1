@@ -1,0 +1,16 @@
+Before/after comparison for the logs service
+Same workload, repeated 20 times, same data set.
+
+request                                 before ms  after ms   change
+search one day                              4.420     2.085   -52.8%
+search one week                            11.974     9.913   -17.2%
+search action in range                      3.672     3.243   -11.7%
+search severity on a day                    2.161     1.164   -46.1%
+logs of one user                           12.901    13.330     3.3%
+newest 100 logs                             9.221     1.412   -84.7%
+one log record                              0.772     0.817     5.8%
+
+cProfile function calls : 942961 -> 942721 (-0.0%)
+cProfile total time (s) : 1.1199 -> 0.8268
+tracemalloc peak (KiB)  : 3966.2 -> 3965.9
+RSS peak (MiB)          : 55.05 -> 55.94

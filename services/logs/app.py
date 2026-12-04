@@ -12,6 +12,7 @@ from common.auth import SERVICE_ROLE, require_roles, require_service_or_roles
 from common.clients import log_event
 from common.constants import ADMIN, ANALYST, AUDITOR, LOG_SEVERITIES, SERVICES
 from common.errors import NotFoundError, ValidationError
+from common.rate_limit import by_user, rate_limit
 from common.responses import success
 from common.validators import Validator
 from services.logs.repository import LogRepository
@@ -96,6 +97,7 @@ def get_log(log_id):
 
 @app.route("/logs/search", methods=["GET"])
 @require_roles(ADMIN, AUDITOR, ANALYST)
+@rate_limit("log_search", "30/60", key=by_user)
 def search_logs():
     """Search Logs.
 

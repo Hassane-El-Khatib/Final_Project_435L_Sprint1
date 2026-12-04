@@ -1,0 +1,80 @@
+{
+  "label": "before",
+  "service": "logs",
+  "environment": {
+    "python": "3.13.5",
+    "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "cpu_count": 16,
+    "sqlite": "3.45.3",
+    "repeat": 20,
+    "table_rows": {
+      "action_history": 5,
+      "assets": 8,
+      "incidents": 4,
+      "investigation_notes": 1,
+      "logs": 30000,
+      "notifications": 3,
+      "playbooks": 2,
+      "response_actions": 9,
+      "schema_migrations": 0,
+      "threats": 8,
+      "users": 8,
+      "vulnerabilities": 5
+    }
+  },
+  "requests": {
+    "search one day": {
+      "mean_ms": 4.42,
+      "median_ms": 4.454,
+      "p95_ms": 4.542,
+      "samples": 20
+    },
+    "search one week": {
+      "mean_ms": 11.974,
+      "median_ms": 11.799,
+      "p95_ms": 12.396,
+      "samples": 20
+    },
+    "search action in range": {
+      "mean_ms": 3.672,
+      "median_ms": 3.701,
+      "p95_ms": 3.892,
+      "samples": 20
+    },
+    "search severity on a day": {
+      "mean_ms": 2.161,
+      "median_ms": 2.064,
+      "p95_ms": 2.714,
+      "samples": 20
+    },
+    "logs of one user": {
+      "mean_ms": 12.901,
+      "median_ms": 12.545,
+      "p95_ms": 13.504,
+      "samples": 20
+    },
+    "newest 100 logs": {
+      "mean_ms": 9.221,
+      "median_ms": 9.135,
+      "p95_ms": 9.779,
+      "samples": 20
+    },
+    "one log record": {
+      "mean_ms": 0.772,
+      "median_ms": 0.762,
+      "p95_ms": 0.858,
+      "samples": 20
+    }
+  },
+  "cprofile": {
+    "function_calls": 942961,
+    "seconds": 1.1199
+  },
+  "memory": {
+    "tracemalloc_peak_kib": 3966.2,
+    "rss_start_mib": 54.92,
+    "rss_peak_mib": 55.05,
+    "rss_growth_mib": 0.14
+  }
+}

@@ -84,14 +84,14 @@ def get_user_notifications(user_id):
     """
     check_owner(user_id)
     Validator.only_query(["status"])
-    if not notifications.user_exists(user_id):
-        raise NotFoundError(f"User {user_id} not found")
     status = None
     if "status" in request.args:
         status = Validator.enum(request.args["status"], NOTIFICATION_STATUSES, "status")
-    result = [n.to_dict() for n in notifications.get_for_user(user_id, status)]
+    result, unread = notifications.inbox(user_id, status)
+    if result is None:
+        raise NotFoundError(f"User {user_id} not found")
     message = "Notifications retrieved successfully" if result else f"No notifications for user {user_id}"
-    return success(result, message, unread_count=notifications.unread_count(user_id))
+    return success(result, message, unread_count=unread)
 
 
 @app.route("/notifications/<int:notification_id>", methods=["GET"])

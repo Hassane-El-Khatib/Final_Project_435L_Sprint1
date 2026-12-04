@@ -1,0 +1,19 @@
+Service: notifications   Label: before   Tool: memory_profiler and tracemalloc
+Python 3.13.5 on Linux-6.8.0-151-generic-x86_64-with-glibc2.39 (16 CPUs), SQLite 3.45.3
+Workload repeated 20 times; table sizes: action_history=5, assets=8, incidents=4, investigation_notes=1, notifications=40003, playbooks=2, response_actions=9, threats=8, users=8, vulnerabilities=5
+
+tracemalloc peak for one pass : 6308.6 KiB
+RSS at start / peak (MiB)     : 61.31 / 61.41
+
+Filename: /home/hassane/Desktop/EECE435L/FinalProject/Sprint1/services/notifications/repository.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    17   61.375 MiB   61.375 MiB           3       def get_for_user(self, user_id, status=None):
+    18                                                 """Return a user's notifications newest first, optionally only one status."""
+    19   61.375 MiB    0.000 MiB           3           exact = {"user_id": user_id}
+    20   61.375 MiB    0.000 MiB           3           if status:
+    21   61.375 MiB    0.000 MiB           1               exact["status"] = status
+    22   61.375 MiB    0.000 MiB           3           return self.search(exact=exact, order_by=NEWEST_FIRST)
+
+

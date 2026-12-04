@@ -1,0 +1,28 @@
+Service: users   Label: after   Tool: memory_profiler and tracemalloc
+Python 3.13.5 on Linux-6.8.0-151-generic-x86_64-with-glibc2.39 (16 CPUs), SQLite 3.45.3
+Workload repeated 20 times; table sizes: action_history=5, assets=8, incidents=4, investigation_notes=1, notifications=3, playbooks=2, response_actions=9, threats=8, users=20008, vulnerabilities=5
+
+tracemalloc peak for one pass : 22600.6 KiB
+RSS at start / peak (MiB)     : 92.45 / 92.55
+
+Filename: /home/hassane/Desktop/EECE435L/FinalProject/Sprint1/services/users/repository.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    58   92.539 MiB   92.523 MiB           3       def list_public(self, filters=None):
+    59                                                 """Return users matching the exact filters as public dictionaries, ordered by id.
+    60                                         
+    61                                                 Sprint II optimisation: selects only the public columns (never the password hash) and
+    62                                                 builds the dictionaries straight from plain tuples, instead of creating a User object
+    63                                                 with its hash for every row and converting it afterwards.
+    64                                                 """
+    65   92.539 MiB    0.000 MiB           3           filters = filters or {}
+    66   92.539 MiB    0.000 MiB           3           self._check_columns(filters)
+    67   92.539 MiB    0.000 MiB          13           where = " AND ".join(f"{name} = ?" for name in filters)
+    68   92.539 MiB    0.000 MiB           3           sql = f"SELECT {', '.join(PUBLIC_COLUMNS)} FROM users" + (f" WHERE {where}" if where else "")
+    69   92.539 MiB   -0.094 MiB           6           with Database.session() as connection:
+    70   92.570 MiB    0.094 MiB           3               cursor = connection.execute(sql + " ORDER BY user_id", tuple(filters.values()))
+    71   92.570 MiB    0.000 MiB           3               cursor.row_factory = None
+    72   92.570 MiB    0.016 MiB       40083               return [dict(zip(PUBLIC_COLUMNS, row)) for row in cursor]
+
+

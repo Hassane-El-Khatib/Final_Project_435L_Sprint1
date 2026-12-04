@@ -1,0 +1,24 @@
+Service: users   Label: before   Tool: memory_profiler and tracemalloc
+Python 3.13.5 on Linux-6.8.0-151-generic-x86_64-with-glibc2.39 (16 CPUs), SQLite 3.45.3
+Workload repeated 20 times; table sizes: action_history=5, assets=8, incidents=4, investigation_notes=1, notifications=3, playbooks=2, response_actions=9, threats=8, users=20008, vulnerabilities=5
+
+tracemalloc peak for one pass : 22831.4 KiB
+RSS at start / peak (MiB)     : 98.98 / 99.08
+
+Filename: /home/hassane/Desktop/EECE435L/FinalProject/Sprint1/common/base_repository.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+   113   99.117 MiB   99.117 MiB           3       def search(self, exact=None, partial=None, order_by=None):
+   114                                                 """Filter with AND: ``exact`` uses ``=``, ``partial`` uses case-insensitive LIKE."""
+   115   99.117 MiB    0.000 MiB           3           exact = exact or {}
+   116   99.117 MiB    0.000 MiB           3           partial = partial or {}
+   117   99.117 MiB    0.000 MiB           3           self._check_columns(list(exact) + list(partial))
+   118   99.117 MiB    0.000 MiB           5           conditions = [f"{name} = ?" for name in exact]
+   119   99.117 MiB    0.000 MiB           3           conditions += [f"LOWER({name}) LIKE LOWER(?)" for name in partial]
+   120   99.117 MiB    0.000 MiB           3           params = list(exact.values()) + [f"%{value}%" for value in partial.values()]
+   121   99.117 MiB    0.000 MiB           3           where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
+   122   99.117 MiB    0.000 MiB           3           order = order_by or self.id_column
+   123   99.117 MiB    0.000 MiB           3           return self.fetch_all(f"SELECT * FROM {self.table}{where} ORDER BY {order}", tuple(params))
+
+

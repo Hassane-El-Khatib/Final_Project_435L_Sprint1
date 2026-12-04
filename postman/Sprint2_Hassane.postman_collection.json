@@ -1,0 +1,2341 @@
+{
+  "info": {
+    "name": "Sprint2_Hassane",
+    "description": "Sprint II requests of Hassane El Khatib: HTTP status codes of the users, logs and notifications services, health checks, rate limiting and MFA.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 Auth helpers (run first)",
+      "description": "Log in once per role and store the tokens in the environment.",
+      "item": [
+        {
+          "name": "Login helper - admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('admin_token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/login",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Stores a token for the other requests. Run this folder first.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"admin\",\n    \"password\": \"Admin@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login helper - analyst1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('analyst_token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/login",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Stores a token for the other requests. Run this folder first.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"analyst1\",\n    \"password\": \"Analyst@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login helper - analyst2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('analyst2_token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/login",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Stores a token for the other requests. Run this folder first.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"analyst2\",\n    \"password\": \"Analyst@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login helper - auditor1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('auditor_token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/login",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Stores a token for the other requests. Run this folder first.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"auditor1\",\n    \"password\": \"Auditor@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login helper - employee1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('employee_token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/login",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Stores a token for the other requests. Run this folder first.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"employee1\",\n    \"password\": \"Employee@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 Users - HTTP status codes",
+      "description": "Requirement 5 for the users service.",
+      "item": [
+        {
+          "name": "Hassane El Khatib - Users - 400 Bad Request - registration without required fields [S2A-01]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/register",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Missing full_name, email, password, department and role: 400 with the list of missing fields.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"incomplete\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hassane El Khatib - Users - 401 Unauthorized - list users without a token [S2A-02]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{users_url}}/users",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Hassane El Khatib - Users - 401 Unauthorized - tampered token [S2A-03]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyX2lkIjoxfQ.tampered"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Hassane El Khatib - Users - 403 Forbidden - analyst lists all users [S2A-04]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Hassane El Khatib - Users - 404 Not Found - unknown username [S2A-05]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/no_such_user",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "no_such_user"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Hassane El Khatib - Users - 405 Method Not Allowed - PATCH on login [S2A-06]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 405', () => pm.response.to.have.status(405));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{users_url}}/users/login",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Hassane El Khatib - Users - 500 Internal Server Error - unexpected failure (fault injection) [S2A-07]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 500', () => pm.response.to.have.status(500));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});",
+                  "pm.test('No internal details are exposed', () => {",
+                  "    const text = pm.response.text();",
+                  "    ['Traceback', 'Simulated', 'DB_PATH', 'sqlite', '.py'].forEach(word => pm.expect(text).to.not.include(word));",
+                  "    pm.expect(pm.response.json().error_id).to.match(/^[0-9a-f]{12}$/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "X-Fault-Injection",
+                "value": "500"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Needs FAULT_INJECTION=true in .env. The server logs the traceback under error_id; the client only sees a generic message."
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Logs - HTTP status codes",
+      "description": "Requirement 5 for the logs service.",
+      "item": [
+        {
+          "name": "Hassane El Khatib - Logs - 400 Bad Request - limit out of range [S2A-08]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{logs_url}}/logs?limit=0",
+              "host": [
+                "{{logs_url}}"
+              ],
+              "path": [
+                "logs"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "0"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Hassane El Khatib - Logs - 401 Unauthorized - no token [S2A-09]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{logs_url}}/logs",
+              "host": [
+                "{{logs_url}}"
+              ],
+              "path": [
+                "logs"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Hassane El Khatib - Logs - 403 Forbidden - regular user reads logs [S2A-10]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{logs_url}}/logs",
+              "host": [
+                "{{logs_url}}"
+              ],
+              "path": [
+                "logs"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Hassane El Khatib - Logs - 404 Not Found - unknown log id [S2A-11]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auditor_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{logs_url}}/logs/999999",
+              "host": [
+                "{{logs_url}}"
+              ],
+              "path": [
+                "logs",
+                "999999"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Hassane El Khatib - Logs - 500 Internal Server Error - fault injection [S2A-12]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 500', () => pm.response.to.have.status(500));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});",
+                  "pm.test('No internal details are exposed', () => {",
+                  "    const text = pm.response.text();",
+                  "    ['Traceback', 'Simulated', 'DB_PATH', 'sqlite', '.py'].forEach(word => pm.expect(text).to.not.include(word));",
+                  "    pm.expect(pm.response.json().error_id).to.match(/^[0-9a-f]{12}$/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "X-Fault-Injection",
+                "value": "500"
+              }
+            ],
+            "url": {
+              "raw": "{{logs_url}}/logs",
+              "host": [
+                "{{logs_url}}"
+              ],
+              "path": [
+                "logs"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Notifications - HTTP status codes",
+      "description": "Requirement 5 for the notifications service.",
+      "item": [
+        {
+          "name": "Hassane El Khatib - Notifications - 400 Bad Request - invalid severity [S2A-13]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{notifications_url}}/notifications",
+              "host": [
+                "{{notifications_url}}"
+              ],
+              "path": [
+                "notifications"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"user_id\": 4,\n    \"title\": \"Test\",\n    \"message\": \"Test message\",\n    \"notification_type\": \"Security Alert\",\n    \"severity\": \"Urgent\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hassane El Khatib - Notifications - 401 Unauthorized - no token [S2A-14]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{notifications_url}}/notifications/1",
+              "host": [
+                "{{notifications_url}}"
+              ],
+              "path": [
+                "notifications",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Hassane El Khatib - Notifications - 403 Forbidden - reading another user's notification [S2A-15]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{notifications_url}}/notifications/2",
+              "host": [
+                "{{notifications_url}}"
+              ],
+              "path": [
+                "notifications",
+                "2"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Hassane El Khatib - Notifications - 404 Not Found - unknown notification [S2A-16]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{notifications_url}}/notifications/999999",
+              "host": [
+                "{{notifications_url}}"
+              ],
+              "path": [
+                "notifications",
+                "999999"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Hassane El Khatib - Notifications - 500 Internal Server Error - fault injection [S2A-17]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 500', () => pm.response.to.have.status(500));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});",
+                  "pm.test('No internal details are exposed', () => {",
+                  "    const text = pm.response.text();",
+                  "    ['Traceback', 'Simulated', 'DB_PATH', 'sqlite', '.py'].forEach(word => pm.expect(text).to.not.include(word));",
+                  "    pm.expect(pm.response.json().error_id).to.match(/^[0-9a-f]{12}$/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "X-Fault-Injection",
+                "value": "500"
+              }
+            ],
+            "url": {
+              "raw": "{{notifications_url}}/notifications/1",
+              "host": [
+                "{{notifications_url}}"
+              ],
+              "path": [
+                "notifications",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Health and readiness (enhancement)",
+      "description": "Professional enhancement: Health and Readiness Checks.",
+      "item": [
+        {
+          "name": "Hassane El Khatib - Health - liveness of the users service [S2A-22]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('UP', () => pm.expect(pm.response.json().status).to.eql('UP'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{users_url}}/health",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Hassane El Khatib - Health - liveness of the logs service [S2A-23]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('UP', () => pm.expect(pm.response.json().status).to.eql('UP'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{logs_url}}/health",
+              "host": [
+                "{{logs_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Hassane El Khatib - Health - liveness of the notifications service [S2A-24]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('UP', () => pm.expect(pm.response.json().status).to.eql('UP'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{notifications_url}}/health",
+              "host": [
+                "{{notifications_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Hassane El Khatib - Health - readiness of the users service [S2A-25]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('READY or DEGRADED', () => pm.expect(['READY', 'DEGRADED']).to.include(pm.response.json().status));",
+                  "pm.test('Database UP', () => pm.expect(pm.response.json().checks.database.status).to.eql('UP'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{users_url}}/ready",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "ready"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Hassane El Khatib - Health - readiness of the notifications service [S2A-26]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{notifications_url}}/ready",
+              "host": [
+                "{{notifications_url}}"
+              ],
+              "path": [
+                "ready"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Rate limiting (enhancement)",
+      "description": "Professional enhancement: Rate Limiting and Throttling.",
+      "item": [
+        {
+          "name": "Hassane El Khatib - Rate limit - fifth wrong password is still answered (401) [S2A-27]",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (let i = 0; i < 4; i++) {",
+                  "    pm.sendRequest({url: pm.environment.get('users_url') + '/users/login', method: 'POST',",
+                  "        header: {'Content-Type': 'application/json'},",
+                  "        body: {mode: 'raw', raw: JSON.stringify({username: 'employee2', password: 'Wrong@1234'})}}, () => {});",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});",
+                  "pm.test('No attempts left', () => pm.expect(pm.response.headers.get('X-RateLimit-Remaining')).to.be.oneOf([undefined, '0']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/login",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Four attempts are sent by the pre-request script, this is the fifth.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"employee2\",\n    \"password\": \"Wrong@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hassane El Khatib - Rate limit - sixth attempt within a minute is refused (429) [S2A-28]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 429', () => pm.response.to.have.status(429));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});",
+                  "pm.test('Retry-After and limit headers', () => {",
+                  "    pm.expect(Number(pm.response.headers.get('Retry-After'))).to.be.above(0);",
+                  "    pm.expect(pm.response.headers.get('X-RateLimit-Limit')).to.eql('5');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/login",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"employee2\",\n    \"password\": \"Wrong@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hassane El Khatib - Rate limit - other accounts are not blocked [S2A-29]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/login",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"employee1\",\n    \"password\": \"Employee@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hassane El Khatib - Rate limit - 31st log search in a minute is refused (429) [S2A-30]",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "for (let i = 0; i < 30; i++) {",
+                  "    pm.sendRequest({url: pm.environment.get('logs_url') + '/logs/search?severity=Warning',",
+                  "        header: {Authorization: 'Bearer ' + pm.environment.get('analyst2_token')}}, () => {});",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 429', () => pm.response.to.have.status(429));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst2_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{logs_url}}/logs/search?severity=Warning",
+              "host": [
+                "{{logs_url}}"
+              ],
+              "path": [
+                "logs",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "severity",
+                  "value": "Warning"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Multi-factor authentication (enhancement)",
+      "description": "Professional enhancement: MFA. Run on a freshly reset database.",
+      "item": [
+        {
+          "name": "Hassane El Khatib - MFA - create a second administrator for the demo [S2A-31]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('mfa_admin_id', pm.response.json().data.user_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/register",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"full_name\": \"MFA Administrator\",\n    \"username\": \"mfa_admin\",\n    \"email\": \"mfa.admin@sidrms.com\",\n    \"password\": \"MfaAdmin@1234\",\n    \"department\": \"IT Security\",\n    \"role\": \"Security Administrator\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hassane El Khatib - MFA - password login before enrolment [S2A-32]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('mfa_password_token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/login",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"mfa_admin\",\n    \"password\": \"MfaAdmin@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hassane El Khatib - MFA - setup returns a secret and otpauth URI [S2A-33]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('mfa_secret', pm.response.json().data.secret);",
+                  "pm.test('otpauth URI', () => pm.expect(pm.response.json().data.otpauth_uri).to.include('otpauth://totp/SIDRMS'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mfa_password_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/mfa/setup",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "mfa",
+                "setup"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Hassane El Khatib - MFA - wrong enrolment code is rejected [S2A-34]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mfa_password_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/mfa/enable",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "mfa",
+                "enable"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"code\": \"000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hassane El Khatib - MFA - enable with the authenticator code [S2A-35]",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function base32ToHex(secret) {",
+                  "    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';",
+                  "    let bits = '';",
+                  "    for (const ch of secret.replace(/=+$/, '').toUpperCase()) {",
+                  "        bits += alphabet.indexOf(ch).toString(2).padStart(5, '0');",
+                  "    }",
+                  "    let hex = '';",
+                  "    for (let i = 0; i + 4 <= bits.length; i += 4) { hex += parseInt(bits.substr(i, 4), 2).toString(16); }",
+                  "    return hex;",
+                  "}",
+                  "function totp(secret, offset) {",
+                  "    const step = Math.floor(Date.now() / 1000 / 30) + (offset || 0);",
+                  "    const message = CryptoJS.enc.Hex.parse(step.toString(16).padStart(16, '0'));",
+                  "    const hmac = CryptoJS.HmacSHA1(message, CryptoJS.enc.Hex.parse(base32ToHex(secret))).toString();",
+                  "    const start = parseInt(hmac.substr(hmac.length - 1), 16) * 2;",
+                  "    const code = (parseInt(hmac.substr(start, 8), 16) & 0x7fffffff) % 1000000;",
+                  "    return code.toString().padStart(6, '0');",
+                  "}",
+                  "pm.environment.set('mfa_code', totp(pm.environment.get('mfa_secret'), -1));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Enabled', () => pm.expect(pm.response.json().data.mfa_enabled).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mfa_password_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/mfa/enable",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "mfa",
+                "enable"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"code\": \"{{mfa_code}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hassane El Khatib - MFA - password step now returns an MFA token only [S2A-36]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Second factor required', () => {",
+                  "    pm.expect(pm.response.json().data.mfa_required).to.be.true;",
+                  "    pm.expect(pm.response.json()).to.not.have.property('token');",
+                  "});",
+                  "pm.environment.set('mfa_pending_token', pm.response.json().mfa_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/login",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"mfa_admin\",\n    \"password\": \"MfaAdmin@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hassane El Khatib - MFA - pending token cannot call protected routes (401) [S2A-37]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mfa_pending_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Hassane El Khatib - MFA - wrong code at login (401) [S2A-38]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/login/mfa",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "login",
+                "mfa"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"mfa_token\": \"{{mfa_pending_token}}\",\n    \"code\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hassane El Khatib - MFA - correct code completes the login [S2A-39]",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function base32ToHex(secret) {",
+                  "    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';",
+                  "    let bits = '';",
+                  "    for (const ch of secret.replace(/=+$/, '').toUpperCase()) {",
+                  "        bits += alphabet.indexOf(ch).toString(2).padStart(5, '0');",
+                  "    }",
+                  "    let hex = '';",
+                  "    for (let i = 0; i + 4 <= bits.length; i += 4) { hex += parseInt(bits.substr(i, 4), 2).toString(16); }",
+                  "    return hex;",
+                  "}",
+                  "function totp(secret, offset) {",
+                  "    const step = Math.floor(Date.now() / 1000 / 30) + (offset || 0);",
+                  "    const message = CryptoJS.enc.Hex.parse(step.toString(16).padStart(16, '0'));",
+                  "    const hmac = CryptoJS.HmacSHA1(message, CryptoJS.enc.Hex.parse(base32ToHex(secret))).toString();",
+                  "    const start = parseInt(hmac.substr(hmac.length - 1), 16) * 2;",
+                  "    const code = (parseInt(hmac.substr(start, 8), 16) & 0x7fffffff) % 1000000;",
+                  "    return code.toString().padStart(6, '0');",
+                  "}",
+                  "pm.environment.set('mfa_code', totp(pm.environment.get('mfa_secret'), 0));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('mfa_token', pm.response.json().token);",
+                  "pm.test('Token marked as MFA', () => pm.expect(pm.response.json().data.mfa).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/login/mfa",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "login",
+                "mfa"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"mfa_token\": \"{{mfa_pending_token}}\",\n    \"code\": \"{{mfa_code}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hassane El Khatib - MFA - the same code cannot be replayed (401) [S2A-40]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/login/mfa",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "login",
+                "mfa"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"mfa_token\": \"{{mfa_pending_token}}\",\n    \"code\": \"{{mfa_code}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hassane El Khatib - MFA - delete user with a password-only token is refused (403) [S2A-41]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});",
+                  "pm.test('MFA required', () => pm.expect(pm.response.json().message).to.include('multi-factor'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mfa_password_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/8",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "8"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Hassane El Khatib - MFA - delete user with the MFA token succeeds [S2A-42]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mfa_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/8",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "8"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Hassane El Khatib - MFA - status shows the token was MFA-verified [S2A-43]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Verified', () => pm.expect(pm.response.json().data.token_mfa_verified).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mfa_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/mfa/status",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "mfa",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Hassane El Khatib - MFA - regular users cannot enrol (403) [S2A-44]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/mfa/setup",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "mfa",
+                "setup"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "99 MANUAL - 503 with the database offline",
+      "description": "Not part of a collection run. First run: python -m tools.db_outage start. Afterwards: python -m tools.db_outage stop.",
+      "item": [
+        {
+          "name": "Hassane El Khatib - Users - 503 Service Unavailable - database offline [S2A-18]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 503', () => pm.response.to.have.status(503));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});",
+                  "pm.test('Retry-After header', () => pm.expect(pm.response.headers.get('Retry-After')).to.eql('30'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Hassane El Khatib - Logs - 503 Service Unavailable - database offline [S2A-19]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 503', () => pm.response.to.have.status(503));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auditor_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{logs_url}}/logs",
+              "host": [
+                "{{logs_url}}"
+              ],
+              "path": [
+                "logs"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Hassane El Khatib - Notifications - 503 Service Unavailable - database offline [S2A-20]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 503', () => pm.response.to.have.status(503));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{notifications_url}}/notifications/user/4",
+              "host": [
+                "{{notifications_url}}"
+              ],
+              "path": [
+                "notifications",
+                "user",
+                "4"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Hassane El Khatib - Health - readiness NOT_READY while the database is offline [S2A-21]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 503', () => pm.response.to.have.status(503));",
+                  "pm.test('Database reported DOWN', () => pm.expect(pm.response.json().checks.database.status).to.eql('DOWN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{users_url}}/ready",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "ready"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -35,7 +35,12 @@ class LogRepository(BaseRepository):
 
     def filter_logs(self, user_id=None, action=None, severity=None, related_service=None,
                     date=None, date_from=None, date_to=None):
-        """Return logs matching every given filter (AND), newest first."""
+        """Return logs matching every given filter (AND), newest first.
+
+        Dates are compared as ranges on the raw timestamp (timestamp >= day AND timestamp < next day)
+        instead of date(timestamp) = day, so SQLite can use the timestamp indexes of migration 002
+        rather than computing date() for every row of the table.
+        """
         conditions = []
         params = []
         if user_id is not None:
@@ -51,13 +56,13 @@ class LogRepository(BaseRepository):
             conditions.append("logs.related_service = ?")
             params.append(related_service)
         if date is not None:
-            conditions.append("date(logs.timestamp) = ?")
-            params.append(date)
+            date_from = max(date_from or date, date)
+            date_to = min(date_to or date, date)
         if date_from is not None:
-            conditions.append("date(logs.timestamp) >= ?")
+            conditions.append("logs.timestamp >= ?")
             params.append(date_from)
         if date_to is not None:
-            conditions.append("date(logs.timestamp) <= ?")
+            conditions.append("logs.timestamp < date(?, '+1 day')")
             params.append(date_to)
         where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
         return self.fetch_all(SELECT_WITH_USERNAME + where + NEWEST_FIRST, tuple(params))

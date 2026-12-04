@@ -1,0 +1,80 @@
+{
+  "label": "before",
+  "service": "users",
+  "environment": {
+    "python": "3.13.5",
+    "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "cpu_count": 16,
+    "sqlite": "3.45.3",
+    "repeat": 20,
+    "table_rows": {
+      "action_history": 5,
+      "assets": 8,
+      "incidents": 4,
+      "investigation_notes": 1,
+      "logs": 0,
+      "notifications": 3,
+      "playbooks": 2,
+      "response_actions": 9,
+      "schema_migrations": 0,
+      "threats": 8,
+      "users": 20008,
+      "vulnerabilities": 5
+    }
+  },
+  "requests": {
+    "list all users": {
+      "mean_ms": 78.241,
+      "median_ms": 76.403,
+      "p95_ms": 85.615,
+      "samples": 20
+    },
+    "list users by role": {
+      "mean_ms": 9.245,
+      "median_ms": 9.116,
+      "p95_ms": 9.501,
+      "samples": 20
+    },
+    "list active users": {
+      "mean_ms": 71.065,
+      "median_ms": 70.389,
+      "p95_ms": 78.413,
+      "samples": 20
+    },
+    "user by username": {
+      "mean_ms": 1.16,
+      "median_ms": 1.075,
+      "p95_ms": 1.54,
+      "samples": 20
+    },
+    "update own profile": {
+      "mean_ms": 0.859,
+      "median_ms": 0.805,
+      "p95_ms": 1.175,
+      "samples": 20
+    },
+    "internal lookup": {
+      "mean_ms": 0.746,
+      "median_ms": 0.7,
+      "p95_ms": 1.133,
+      "samples": 20
+    },
+    "password login (bcrypt)": {
+      "mean_ms": 196.498,
+      "median_ms": 197.353,
+      "p95_ms": 205.834,
+      "samples": 20
+    }
+  },
+  "cprofile": {
+    "function_calls": 4240461,
+    "seconds": 7.7619
+  },
+  "memory": {
+    "tracemalloc_peak_kib": 22831.4,
+    "rss_start_mib": 98.98,
+    "rss_peak_mib": 99.08,
+    "rss_growth_mib": 0.09
+  }
+}

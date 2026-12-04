@@ -1,0 +1,80 @@
+{
+  "label": "after",
+  "service": "notifications",
+  "environment": {
+    "python": "3.13.5",
+    "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "cpu_count": 16,
+    "sqlite": "3.45.3",
+    "repeat": 20,
+    "table_rows": {
+      "action_history": 5,
+      "assets": 8,
+      "incidents": 4,
+      "investigation_notes": 1,
+      "logs": 0,
+      "notifications": 40003,
+      "playbooks": 2,
+      "response_actions": 9,
+      "schema_migrations": 2,
+      "threats": 8,
+      "users": 8,
+      "vulnerabilities": 5
+    }
+  },
+  "requests": {
+    "inbox of one user": {
+      "mean_ms": 15.134,
+      "median_ms": 14.761,
+      "p95_ms": 16.589,
+      "samples": 20
+    },
+    "unread notifications": {
+      "mean_ms": 7.424,
+      "median_ms": 7.205,
+      "p95_ms": 7.888,
+      "samples": 20
+    },
+    "admin views a user's inbox": {
+      "mean_ms": 14.601,
+      "median_ms": 14.569,
+      "p95_ms": 15.384,
+      "samples": 20
+    },
+    "search critical threat alerts": {
+      "mean_ms": 9.779,
+      "median_ms": 9.694,
+      "p95_ms": 10.797,
+      "samples": 20
+    },
+    "analyst searches own alerts": {
+      "mean_ms": 7.824,
+      "median_ms": 7.714,
+      "p95_ms": 8.598,
+      "samples": 20
+    },
+    "open one notification": {
+      "mean_ms": 0.811,
+      "median_ms": 0.796,
+      "p95_ms": 0.889,
+      "samples": 20
+    },
+    "mark as read": {
+      "mean_ms": 0.699,
+      "median_ms": 0.696,
+      "p95_ms": 0.746,
+      "samples": 20
+    }
+  },
+  "cprofile": {
+    "function_calls": 548081,
+    "seconds": 1.2964
+  },
+  "memory": {
+    "tracemalloc_peak_kib": 6088.4,
+    "rss_start_mib": 59.4,
+    "rss_peak_mib": 59.5,
+    "rss_growth_mib": 0.09
+  }
+}

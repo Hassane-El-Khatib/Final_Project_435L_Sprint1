@@ -1,0 +1,53 @@
+Service: notifications   Label: before   Tool: line_profiler
+Python 3.13.5 on Linux-6.8.0-151-generic-x86_64-with-glibc2.39 (16 CPUs), SQLite 3.45.3
+Workload repeated 20 times; table sizes: action_history=5, assets=8, incidents=4, investigation_notes=1, notifications=40003, playbooks=2, response_actions=9, threats=8, users=8, vulnerabilities=5
+
+Timer unit: 0.001 s
+
+Total time: 1.67792 s
+File: /home/hassane/Desktop/EECE435L/FinalProject/Sprint1/services/notifications/repository.py
+Function: NotificationRepository.get_for_user at line 17
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    17                                               def get_for_user(self, user_id, status=None):
+    18                                                   """Return a user's notifications newest first, optionally only one status."""
+    19        60          0.1      0.0      0.0          exact = {"user_id": user_id}
+    20        60          0.0      0.0      0.0          if status:
+    21        20          0.0      0.0      0.0              exact["status"] = status
+    22        60       1677.8     28.0    100.0          return self.search(exact=exact, order_by=NEWEST_FIRST)
+
+Total time: 0.147083 s
+File: /home/hassane/Desktop/EECE435L/FinalProject/Sprint1/services/notifications/repository.py
+Function: NotificationRepository.unread_count at line 24
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    24                                               def unread_count(self, user_id):
+    25                                                   """Return how many unread notifications the user has."""
+    26        60          0.0      0.0      0.0          sql = "SELECT COUNT(*) FROM notifications WHERE user_id = ? AND status = 'Unread'"
+    27        60        147.0      2.5    100.0          return self.fetch_value(sql, (user_id,))
+
+Total time: 2.19187 s
+File: /home/hassane/Desktop/EECE435L/FinalProject/Sprint1/common/base_repository.py
+Function: BaseRepository.fetch_all at line 52
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    52                                               def fetch_all(self, sql, params=()):
+    53                                                   """Run a SELECT and return all rows as models."""
+    54       200         29.2      0.1      1.3          with Database.session() as connection:
+    55       100        533.6      5.3     24.3              rows = connection.execute(sql, params).fetchall()
+    56       100       1629.1     16.3     74.3          return [self._to_model(row) for row in rows]
+
+Total time: 0.93422 s
+File: /home/hassane/Desktop/EECE435L/FinalProject/Sprint1/services/notifications/models.py
+Function: Notification.from_row at line 19
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    19                                               @classmethod
+    20                                               def from_row(cls, row):
+    21                                                   """Build a Notification from a database row."""
+    22    292040        934.2      0.0    100.0          return cls(**{key: row[key] for key in row.keys()})
+

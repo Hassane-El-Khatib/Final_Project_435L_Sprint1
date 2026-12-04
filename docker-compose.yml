@@ -83,7 +83,32 @@ services:
   # ---- end Yehia Afesh ------------------------------------------------------
 
   # ---- Abdul Rahman Habbal: threats, reports, playbooks (added in his branch) ----
+  threats:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/threats/Dockerfile
+    image: sidrms-threats:2.0.0
+    container_name: sidrms-threats
+    ports: ["8004:5004"]
 
+  reports:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/reports/Dockerfile
+    image: sidrms-reports:2.0.0
+    container_name: sidrms-reports
+    ports: ["8006:5006"]
+
+  playbooks:
+    <<: *service
+    build:
+      context: .
+      dockerfile: services/playbooks/Dockerfile
+    image: sidrms-playbooks:2.0.0
+    container_name: sidrms-playbooks
+    ports: ["8009:5009"]
   # ---- end Abdul Rahman Habbal ----------------------------------------------
 
 networks:

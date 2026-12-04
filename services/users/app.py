@@ -19,6 +19,7 @@ from common.clients import log_event, notify
 from common.config import JWT_EXPIRY_MINUTES
 from common.constants import ACCOUNT_STATUSES, ADMIN, AUDITOR, REGULAR, ROLES
 from common.errors import AuthError, ConflictError, ForbiddenError, NotFoundError, ValidationError
+from common.rate_limit import client_ip, rate_limit
 from common.responses import success
 from common.validators import Validator
 from services.users.repository import UserRepository
@@ -39,7 +40,24 @@ def find_user_or_404(user_id):
     return user
 
 
+def login_rate_key():
+    """Rate-limit key for the login form: the client address plus the account being tried.
+
+    The account is resolved first, so "admin" and "admin@sidrms.com" share one counter: an attacker
+    cannot double the attempts by alternating username and email. Colleagues behind the same office
+    address are not blocked by each other's typos, because each account has its own counter.
+    """
+    data = request.get_json(silent=True)
+    identifier = (data.get("username") or data.get("email")) if isinstance(data, dict) else None
+    account = "-"
+    if isinstance(identifier, str) and 0 < len(identifier.strip()) <= 120:
+        user = users.get_by_login(identifier.strip())
+        account = f"user-{user.user_id}" if user else identifier.strip().lower()
+    return f"login:{client_ip()}:{account}"
+
+
 @app.route("/users/register", methods=["POST"])
+@rate_limit("register", "10/60")
 def register_user():
     """User Registration.
 
@@ -93,6 +111,7 @@ def register_user():
 
 
 @app.route("/users/login", methods=["POST"])
+@rate_limit("login", "5/60", key=login_rate_key)
 def login():
     """User Login.
 

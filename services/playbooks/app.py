@@ -52,7 +52,12 @@ def action_with_history(action):
 def playbook_with_actions(playbook):
     """Return the playbook as a dictionary including its actions in step order."""
     data = playbook.to_dict()
-    data["actions"] = [action_with_history(action) for action in actions.for_playbook(playbook.playbook_id)]
+    histories = history.for_playbook(playbook.playbook_id)
+    data["actions"] = []
+    for action in actions.for_playbook(playbook.playbook_id):
+        entry = action.to_dict()
+        entry["history"] = [item.to_dict() for item in histories.get(action.action_id, [])]
+        data["actions"].append(entry)
     return data
 
 

@@ -89,6 +89,21 @@ class ActionHistoryRepository(BaseRepository):
     columns = ("action_id", "old_status", "new_status", "old_assignee", "new_assignee", "changed_by")
     model = ActionHistory
 
+    def for_playbook(self, playbook_id):
+        """Return {action_id: [history entries oldest first]} for every action of a playbook in one query.
+
+        Sprint II optimisation: opening a playbook used to run one history query (and open one
+        connection) per action - the N+1 query problem. With 40 actions that was 41 queries.
+        """
+        sql = ("SELECT action_history.*, users.full_name AS changed_by_name FROM action_history "
+               "JOIN response_actions ON response_actions.action_id = action_history.action_id "
+               "LEFT JOIN users ON users.user_id = action_history.changed_by "
+               "WHERE response_actions.playbook_id = ? ORDER BY action_history.changed_at, action_history.history_id")
+        grouped = {}
+        for entry in self.fetch_all(sql, (playbook_id,)):
+            grouped.setdefault(entry.action_id, []).append(entry)
+        return grouped
+
     def for_action(self, action_id):
         """Return the history of one action, oldest first."""
         sql = ("SELECT action_history.*, users.full_name AS changed_by_name FROM action_history "

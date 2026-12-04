@@ -1,0 +1,88 @@
+Service: vulnerabilities   Label: after   Tool: line_profiler
+Python 3.12.1 on Windows-11-10.0.26300-SP0 (16 CPUs), SQLite 3.43.1
+Workload repeated 20 times; table sizes: action_history=5, assets=8, incidents=4, investigation_notes=1, notifications=3, playbooks=2, response_actions=9, schema_migrations=1, threats=8, users=8, vulnerabilities=40005
+
+Timer unit: 0.001 s
+
+Total time: 0.604644 s
+File: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\services\vulnerabilities\repository.py
+Function: VulnerabilityRepository.search_vulnerabilities at line 47
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    47                                               def search_vulnerabilities(self, cve_id=None, severity=None, asset_id=None, status=None):
+    48                                                   """Return vulnerabilities matching every given filter (AND); cve_id is a partial match.
+    49                                           
+    50                                                   Sprint II optimisation: a complete identifier such as CVE-2021-44228 is matched with
+    51                                                   cve_id = ?, which SQLite answers from the UNIQUE (cve_id, asset_id) index, instead of
+    52                                                   UPPER(cve_id) LIKE '%...%', which reads and upper-cases every row. Partial values still use LIKE
+    53                                                   (CVE ids are stored in upper case, so only the search value needs upper-casing).
+    54                                                   """
+    55       100          0.1      0.0      0.0          conditions = []
+    56       100          0.0      0.0      0.0          params = []
+    57       100          0.0      0.0      0.0          if cve_id is not None:
+    58        80          0.0      0.0      0.0              cve_id = cve_id.strip().upper()
+    59        80          0.1      0.0      0.0              if FULL_CVE.match(cve_id):
+    60        60          0.0      0.0      0.0                  conditions.append("vulnerabilities.cve_id = ?")
+    61        60          0.0      0.0      0.0                  params.append(cve_id)
+    62                                                       else:
+    63        20          0.0      0.0      0.0                  conditions.append("UPPER(vulnerabilities.cve_id) LIKE ?")
+    64        20          0.0      0.0      0.0                  params.append(f"%{cve_id}%")
+    65       100          0.0      0.0      0.0          if severity is not None:
+    66        20          0.0      0.0      0.0              conditions.append("vulnerabilities.severity = ?")
+    67        20          0.0      0.0      0.0              params.append(severity)
+    68       100          0.0      0.0      0.0          if asset_id is not None:
+    69        20          0.0      0.0      0.0              conditions.append("vulnerabilities.asset_id = ?")
+    70        20          0.0      0.0      0.0              params.append(asset_id)
+    71       100          0.0      0.0      0.0          if status is not None:
+    72        20          0.0      0.0      0.0              conditions.append("vulnerabilities.status = ?")
+    73        20          0.0      0.0      0.0              params.append(status)
+    74       100          0.1      0.0      0.0          where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
+    75       200        604.1      3.0     99.9          return self.fetch_all(f"{SELECT_WITH_ASSET}{where} ORDER BY vulnerabilities.vulnerability_id",
+    76       100          0.0      0.0      0.0                                tuple(params))
+
+Total time: 2.29962 s
+File: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\common\base_repository.py
+Function: BaseRepository.fetch_all at line 52
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    52                                               def fetch_all(self, sql, params=()):
+    53                                                   """Run a SELECT and return all rows as models."""
+    54       240        123.2      0.5      5.4          with Database.session() as connection:
+    55       120        934.7      7.8     40.6              rows = connection.execute(sql, params).fetchall()
+    56       120       1241.7     10.3     54.0          return [self._to_model(row) for row in rows]
+
+Total time: 0.812371 s
+File: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\services\vulnerabilities\models.py
+Function: Vulnerability.from_row at line 29
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    29                                               @classmethod
+    30                                               def from_row(cls, row):
+    31                                                   """Build a Vulnerability from a database row (``asset_name`` is present when joined)."""
+    32    166460        812.4      0.0    100.0          return cls(**{key: row[key] for key in row.keys()})
+
+Total time: 0.454342 s
+File: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\services\vulnerabilities\models.py
+Function: Vulnerability.to_dict at line 42
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    42                                               def to_dict(self):
+    43                                                   """Return the vulnerability as a dictionary."""
+    44    166460         98.4      0.0     21.7          return {
+    45    166460         42.5      0.0      9.4              "vulnerability_id": self.vulnerability_id,
+    46    166460         33.2      0.0      7.3              "title": self.title,
+    47    166460         32.0      0.0      7.0              "description": self.description,
+    48    166460         29.3      0.0      6.5              "cve_id": self.cve_id,
+    49    166460         29.6      0.0      6.5              "cvss_score": self.cvss_score,
+    50    166460         28.8      0.0      6.3              "severity": self.severity,
+    51    166460         45.6      0.0     10.0              "asset": {"asset_id": self.asset_id, "asset_name": self.asset_name},
+    52    166460         27.8      0.0      6.1              "discovery_source": self.discovery_source,
+    53    166460         28.3      0.0      6.2              "status": self.status,
+    54    166460         29.3      0.0      6.5              "created_at": self.created_at,
+    55    166460         29.4      0.0      6.5              "resolved_at": self.resolved_at,
+    56                                                   }
+

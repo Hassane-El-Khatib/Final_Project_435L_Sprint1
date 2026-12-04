@@ -1,0 +1,43 @@
+Service: vulnerabilities   Label: after   Tool: memory_profiler and tracemalloc
+Python 3.12.1 on Windows-11-10.0.26300-SP0 (16 CPUs), SQLite 3.43.1
+Workload repeated 20 times; table sizes: action_history=5, assets=8, incidents=4, investigation_notes=1, notifications=3, playbooks=2, response_actions=9, schema_migrations=1, threats=8, users=8, vulnerabilities=40005
+
+tracemalloc peak for one pass : 15040.6 KiB
+RSS at start / peak (MiB)     : 61.78 / 64.65
+
+Filename: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\services\vulnerabilities\repository.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    47   64.656 MiB   61.859 MiB           5       def search_vulnerabilities(self, cve_id=None, severity=None, asset_id=None, status=None):
+    48                                                 """Return vulnerabilities matching every given filter (AND); cve_id is a partial match.
+    49                                         
+    50                                                 Sprint II optimisation: a complete identifier such as CVE-2021-44228 is matched with
+    51                                                 cve_id = ?, which SQLite answers from the UNIQUE (cve_id, asset_id) index, instead of
+    52                                                 UPPER(cve_id) LIKE '%...%', which reads and upper-cases every row. Partial values still use LIKE
+    53                                                 (CVE ids are stored in upper case, so only the search value needs upper-casing).
+    54                                                 """
+    55   64.656 MiB   -2.797 MiB           5           conditions = []
+    56   64.656 MiB   -2.797 MiB           5           params = []
+    57   64.656 MiB   -2.797 MiB           5           if cve_id is not None:
+    58   64.656 MiB    0.000 MiB           4               cve_id = cve_id.strip().upper()
+    59   64.656 MiB    0.000 MiB           4               if FULL_CVE.match(cve_id):
+    60   64.656 MiB    0.000 MiB           3                   conditions.append("vulnerabilities.cve_id = ?")
+    61   64.656 MiB    0.000 MiB           3                   params.append(cve_id)
+    62                                                     else:
+    63   64.656 MiB    0.000 MiB           1                   conditions.append("UPPER(vulnerabilities.cve_id) LIKE ?")
+    64   64.656 MiB    0.000 MiB           1                   params.append(f"%{cve_id}%")
+    65   64.656 MiB   -2.797 MiB           5           if severity is not None:
+    66   61.859 MiB   -2.797 MiB           1               conditions.append("vulnerabilities.severity = ?")
+    67   61.859 MiB    0.000 MiB           1               params.append(severity)
+    68   64.656 MiB    0.000 MiB           5           if asset_id is not None:
+    69   61.859 MiB   -2.797 MiB           1               conditions.append("vulnerabilities.asset_id = ?")
+    70   61.859 MiB    0.000 MiB           1               params.append(asset_id)
+    71   64.656 MiB    0.000 MiB           5           if status is not None:
+    72   61.859 MiB   -2.797 MiB           1               conditions.append("vulnerabilities.status = ?")
+    73   61.859 MiB    0.000 MiB           1               params.append(status)
+    74   64.656 MiB    0.000 MiB           5           where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
+    75   64.656 MiB   -8.391 MiB          10           return self.fetch_all(f"{SELECT_WITH_ASSET}{where} ORDER BY vulnerabilities.vulnerability_id",
+    76   64.656 MiB   -2.797 MiB           5                                 tuple(params))
+
+

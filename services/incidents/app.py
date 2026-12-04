@@ -22,8 +22,10 @@ from common.errors import NotFoundError, ValidationError
 from common.responses import success
 from common.validators import Validator
 from services.incidents.repository import IncidentRepository, NoteRepository
+from services.incidents.saved_items import blueprint as saved_items_blueprint
 
 app = create_app("incidents")
+app.register_blueprint(saved_items_blueprint)
 incidents = IncidentRepository()
 notes = NoteRepository()
 

@@ -1,0 +1,63 @@
+Service: reports   Label: after   Tool: cProfile
+Python 3.12.6 on Windows-11-10.0.26300-SP0 (8 CPUs), SQLite 3.45.3
+Workload repeated 10 times; table sizes: action_history=5, assets=3008, incidents=30004, investigation_notes=1, logs=60000, notifications=3, playbooks=2, response_actions=9, threats=20008, users=2008, vulnerabilities=30005
+
+=== Top 25 functions by cumulative time ===
+         127241 function calls (126761 primitive calls) in 9.832 seconds
+
+   Ordered by: cumulative time
+   List reduced from 395 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       10    0.004    0.000    9.832    0.983 profiling.py:95(run_pass)
+       60    0.002    0.000    9.795    0.163 testing.py:204(open)
+       60    0.001    0.000    9.745    0.162 test.py:1062(open)
+       60    0.001    0.000    9.741    0.162 test.py:984(run_wsgi_app)
+       60    0.002    0.000    9.705    0.162 test.py:1230(run_wsgi_app)
+       60    0.001    0.000    9.697    0.162 app.py:1529(__call__)
+       60    0.001    0.000    9.696    0.162 app.py:1479(wsgi_app)
+       60    0.001    0.000    9.657    0.161 app.py:904(full_dispatch_request)
+       60    0.001    0.000    9.636    0.161 app.py:879(dispatch_request)
+       60    0.001    0.000    9.633    0.161 auth.py:80(wrapper)
+      380    7.095    0.019    7.095    0.019 {method 'execute' of 'sqlite3.Connection' objects}
+       60    0.005    0.000    4.721    0.079 repository.py:50(crosstab)
+      110    0.057    0.001    3.261    0.030 repository.py:25(_rows)
+       10    0.000    0.000    2.643    0.264 app.py:26(summary_report)
+       10    0.001    0.000    2.617    0.262 builder.py:46(summary)
+       10    0.000    0.000    2.223    0.222 app.py:82(activity_report)
+       10    0.001    0.000    2.204    0.220 builder.py:124(activity)
+       10    0.020    0.002    2.183    0.218 app.py:71(vulnerability_report)
+       10    0.009    0.001    1.889    0.189 builder.py:110(vulnerabilities)
+       10    0.001    0.000    1.692    0.169 repository.py:80(recent_logs)
+      170    1.337    0.008    1.337    0.008 {method 'fetchall' of 'sqlite3.Cursor' objects}
+       10    0.000    0.000    1.335    0.134 app.py:38(incident_report)
+       10    0.001    0.000    1.310    0.131 builder.py:72(incidents)
+       10    0.000    0.000    0.886    0.089 app.py:60(threat_report)
+       10    0.000    0.000    0.865    0.086 builder.py:99(threats)
+
+
+
+=== Top 15 functions by own (total) time ===
+         127241 function calls (126761 primitive calls) in 9.832 seconds
+
+   Ordered by: internal time
+   List reduced from 395 to 15 due to restriction <15>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      380    7.095    0.019    7.095    0.019 {method 'execute' of 'sqlite3.Connection' objects}
+      170    1.337    0.008    1.337    0.008 {method 'fetchall' of 'sqlite3.Cursor' objects}
+      170    0.265    0.002    0.265    0.002 {method 'close' of 'sqlite3.Connection' objects}
+      180    0.260    0.001    0.260    0.001 encoder.py:205(iterencode)
+       10    0.185    0.019    0.836    0.084 repository.py:98(critical_vulnerabilities)
+      340    0.098    0.000    0.098    0.000 {built-in method nt._getfinalpathname}
+      170    0.071    0.000    0.082    0.000 {built-in method _sqlite3.connect}
+      110    0.057    0.001    3.261    0.030 repository.py:25(_rows)
+       10    0.020    0.002    2.183    0.218 app.py:71(vulnerability_report)
+      170    0.013    0.000    0.028    0.000 {built-in method nt.stat}
+       10    0.011    0.001    0.115    0.011 repository.py:93(critical_assets)
+       60    0.010    0.000    0.281    0.005 provider.py:189(response)
+    13480    0.009    0.000    0.012    0.000 {built-in method builtins.isinstance}
+       10    0.009    0.001    1.889    0.189 builder.py:110(vulnerabilities)
+      340    0.008    0.000    0.017    0.000 pathlib.py:387(_parse_path)
+
+

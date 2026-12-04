@@ -1,5 +1,7 @@
 """Builds each report from the aggregate queries."""
 
+from collections import Counter
+
 from common.constants import (
     ASSET_STATUSES,
     ASSET_TYPES,
@@ -14,86 +16,128 @@ from common.constants import (
 )
 from services.reports.repository import ReportRepository
 
-OPEN_INCIDENT = "status IN ('Open', 'Under Investigation', 'Mitigated')"
-OPEN_VULNERABILITY = "status NOT IN ('Resolved', 'Closed')"
+OPEN_INCIDENT_STATUSES = ("Open", "Under Investigation", "Mitigated")
+CLOSED_VULNERABILITY_STATUSES = ("Resolved", "Closed")
+
+
+def distribution(rows, position, allowed_values):
+    """Sum the counts of ``rows`` by the value at ``position``; every allowed value appears, with 0 if absent."""
+    result = {value: 0 for value in allowed_values}
+    for row in rows:
+        result[row[position]] = result.get(row[position], 0) + row[-1]
+    return result
+
+
+def total(rows, condition=None):
+    """Sum the counts of the rows that satisfy ``condition``."""
+    return sum(row[-1] for row in rows if condition is None or condition(row))
 
 
 class ReportBuilder:
-    """One method per report; each returns a dictionary ready to be sent as JSON."""
+    """One method per report; each returns a dictionary ready to be sent as JSON.
+
+    Each report opens one database connection and reads every table it needs once
+    (ReportRepository.crosstab), then derives totals and distributions in Python.
+    """
 
     def __init__(self, repository=None):
         self.repo = repository or ReportRepository()
 
     def summary(self):
         """Overall security status."""
+        severity_conditions = {severity: f"severity = '{severity}'" for severity in SEVERITIES}
+        with self.repo.connection() as connection:
+            users = self.repo.crosstab("users", ["role"], connection)
+            assets = self.repo.conditional_counts("assets", {}, connection)
+            incidents = self.repo.conditional_counts(
+                "incidents", dict(severity_conditions, open=f"status IN {OPEN_INCIDENT_STATUSES}"), connection)
+            threats = self.repo.conditional_counts("threats", {"critical": "severity = 'Critical'"}, connection)
+            vulnerabilities = self.repo.conditional_counts(
+                "vulnerabilities", {"open": f"status NOT IN {CLOSED_VULNERABILITY_STATUSES}",
+                                    "critical": "severity = 'Critical'"}, connection)
         return {
-            "users": self.repo.count("users"),
-            "assets": self.repo.count("assets"),
-            "open_incidents": self.repo.count("incidents", OPEN_INCIDENT),
-            "critical_threats": self.repo.count("threats", "severity = 'Critical'"),
-            "total_incidents": self.repo.count("incidents"),
-            "incidents_by_severity": self.repo.group_count("incidents", "severity", SEVERITIES),
-            "threats": self.repo.count("threats"),
-            "open_vulnerabilities": self.repo.count("vulnerabilities", OPEN_VULNERABILITY),
-            "critical_vulnerabilities": self.repo.count("vulnerabilities", "severity = 'Critical'"),
-            "users_by_role": self.repo.group_count("users", "role", ROLES),
+            "users": total(users),
+            "assets": assets["total"],
+            "open_incidents": incidents["open"],
+            "critical_threats": threats["critical"],
+            "total_incidents": incidents["total"],
+            "incidents_by_severity": {severity: incidents[severity] for severity in SEVERITIES},
+            "threats": threats["total"],
+            "open_vulnerabilities": vulnerabilities["open"],
+            "critical_vulnerabilities": vulnerabilities["critical"],
+            "users_by_role": distribution(users, 0, ROLES),
             "recent_activities": self.repo.recent_logs(5),
         }
 
     def incidents(self):
         """Incident statistics."""
+        with self.repo.connection() as connection:
+            rows = self.repo.crosstab(
+                "incidents", ["severity", "status", "category", "assigned_analyst_id IS NULL"], connection)
         return {
-            "total_incidents": self.repo.count("incidents"),
-            "open_incidents": self.repo.count("incidents", OPEN_INCIDENT),
-            "unassigned_incidents": self.repo.count("incidents", "assigned_analyst_id IS NULL"),
-            "by_severity": self.repo.group_count("incidents", "severity", SEVERITIES),
-            "by_status": self.repo.group_count("incidents", "status", INCIDENT_FLOW),
-            "by_category": self.repo.group_count("incidents", "category", INCIDENT_CATEGORIES),
+            "total_incidents": total(rows),
+            "open_incidents": total(rows, lambda row: row[1] in OPEN_INCIDENT_STATUSES),
+            "unassigned_incidents": total(rows, lambda row: row[3] == 1),
+            "by_severity": distribution(rows, 0, SEVERITIES),
+            "by_status": distribution(rows, 1, INCIDENT_FLOW),
+            "by_category": distribution(rows, 2, INCIDENT_CATEGORIES),
         }
 
     def assets(self):
         """Asset statistics."""
+        with self.repo.connection() as connection:
+            rows = self.repo.crosstab("assets", ["asset_type", "status", "criticality"], connection)
         critical = self.repo.critical_assets()
         return {
-            "total_assets": self.repo.count("assets"),
+            "total_assets": total(rows),
             "critical_assets": {"count": len(critical), "assets": critical},
-            "by_type": self.repo.group_count("assets", "asset_type", ASSET_TYPES),
-            "by_status": self.repo.group_count("assets", "status", ASSET_STATUSES),
-            "by_criticality": self.repo.group_count("assets", "criticality", SEVERITIES),
+            "by_type": distribution(rows, 0, ASSET_TYPES),
+            "by_status": distribution(rows, 1, ASSET_STATUSES),
+            "by_criticality": distribution(rows, 2, SEVERITIES),
         }
 
     def threats(self):
         """Threat intelligence statistics."""
+        with self.repo.connection() as connection:
+            rows = self.repo.crosstab("threats", ["severity", "threat_type"], connection)
         return {
-            "total_threats": self.repo.count("threats"),
-            "by_severity": self.repo.group_count("threats", "severity", SEVERITIES),
-            "by_type": self.repo.group_count("threats", "threat_type", THREAT_TYPES),
+            "total_threats": total(rows),
+            "by_severity": distribution(rows, 0, SEVERITIES),
+            "by_type": distribution(rows, 1, THREAT_TYPES),
             "recent_threats": self.repo.recent_threats(5),
         }
 
     def vulnerabilities(self):
         """Vulnerability statistics."""
+        with self.repo.connection() as connection:
+            rows = self.repo.crosstab("vulnerabilities", ["severity", "status"], connection)
         critical = self.repo.critical_vulnerabilities()
         return {
-            "total_vulnerabilities": self.repo.count("vulnerabilities"),
-            "open_vulnerabilities": self.repo.count("vulnerabilities", OPEN_VULNERABILITY),
+            "total_vulnerabilities": total(rows),
+            "open_vulnerabilities": total(rows, lambda row: row[1] not in CLOSED_VULNERABILITY_STATUSES),
             "average_cvss": self.repo.average_cvss(),
-            "by_severity": self.repo.group_count("vulnerabilities", "severity", SEVERITIES),
-            "by_status": self.repo.group_count("vulnerabilities", "status", VULN_FLOW),
+            "by_severity": distribution(rows, 0, SEVERITIES),
+            "by_status": distribution(rows, 1, VULN_FLOW),
             "critical_vulnerabilities": {"count": len(critical), "vulnerabilities": critical},
         }
 
     def activity(self):
         """Security activity statistics from the audit log."""
-        successful = self.repo.count("logs", "action = 'LOGIN_SUCCESS'")
-        failed = self.repo.count("logs", "action = 'LOGIN_FAILED'")
+        with self.repo.connection() as connection:
+            rows = self.repo.crosstab("logs", ["action", "related_service", "severity"], connection)
+        actions = Counter()
+        for row in rows:
+            actions[row[0]] += row[-1]
+        successful = actions["LOGIN_SUCCESS"]
+        failed = actions["LOGIN_FAILED"]
+        top = sorted(actions.items(), key=lambda item: (-item[1], item[0]))[:5]
         return {
-            "total_activities": self.repo.count("logs"),
+            "total_activities": total(rows),
             "login_attempts": successful + failed,
             "successful_logins": successful,
             "failed_logins": failed,
-            "unauthorized_attempts": self.repo.count("logs", "action = 'UNAUTHORIZED_ACCESS'"),
-            "most_performed_actions": self.repo.top_actions(5),
-            "by_service": self.repo.group_count("logs", "related_service", SERVICES),
-            "by_severity": self.repo.group_count("logs", "severity", LOG_SEVERITIES),
+            "unauthorized_attempts": actions["UNAUTHORIZED_ACCESS"],
+            "most_performed_actions": [{"action": action, "count": count} for action, count in top],
+            "by_service": distribution(rows, 1, SERVICES),
+            "by_severity": distribution(rows, 2, LOG_SEVERITIES),
         }

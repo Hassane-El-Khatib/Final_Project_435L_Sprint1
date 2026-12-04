@@ -1,0 +1,15 @@
+Before/after comparison for the reports service
+Same workload, repeated 10 times, same data set.
+
+request                                 before ms  after ms   change
+summary report                            226.499   308.086    36.0%
+incidents report                          104.359   157.938    51.3%
+assets report                              28.451    37.912    33.3%
+threats report                             58.323   106.808    83.1%
+vulnerabilities report                    155.344   254.401    63.8%
+activity report                           200.807   286.975    42.9%
+
+cProfile function calls : 155291 -> 127241 (-18.1%)
+cProfile total time (s) : 8.7346 -> 9.8318
+tracemalloc peak (KiB)  : 4982.7 -> 4984.9
+RSS peak (MiB)          : 59.52 -> 57.43

@@ -1,30 +1,37 @@
-"""Fixtures for the Asset Management Service tests."""
+"""HTTP status codes for the assets service.
 
-import pytest
-
-from testsupport import db_user_lookup, stub_clients
-
-
-@pytest.fixture
-def assets_module(test_db, audit, monkeypatch):
-    """The assets service module wired to the test database; user lookups read the test database."""
-    from services.assets import app as module
-
-    stub_clients(monkeypatch, module, audit)
-    monkeypatch.setattr(module, "get_user", db_user_lookup)
-    module.app.config["FAULT_INJECTION"] = False
-    return module
+Developed by: Yehia Afesh
+"""
 
 
-@pytest.fixture
-def client(assets_module):
-    """A Flask test client for the assets service."""
-    return assets_module.app.test_client()
+def test_400_for_an_id_too_large_for_the_database(client, auth):
+    body = client.get("/assets/999999999999999999999999999999", headers=auth("admin")).get_json()
+    assert body["code"] == 400 and body["message"] == "A number in the request is too large"
 
 
-@pytest.fixture
-def asset_body():
-    """A valid new asset."""
-    return {"asset_name": "VPN-GW-01", "asset_type": "Network Device", "ip_address": "10.0.0.5",
-            "department": "IT", "owner_id": 1, "criticality": "High", "operating_system": "FortiOS 7",
-            "location": "Server room"}
+def test_400_missing_fields(client, auth):
+    body = client.post("/assets", json={"asset_name": "X-1"}, headers=auth("admin")).get_json()
+    assert body["code"] == 400 and len(body["errors"]) == 5
+
+
+def test_401_no_token(client):
+    assert client.get("/assets/1").status_code == 401
+
+
+def test_403_regular_user(client, auth):
+    assert client.get("/assets/1", headers=auth("employee")).status_code == 403
+
+
+def test_404_unknown_asset(client, auth):
+    assert client.get("/assets/4040", headers=auth("admin")).get_json()["message"] == "Asset 4040 not found"
+
+
+def test_500_generic(client, auth, assets_module):
+    assets_module.app.config["FAULT_INJECTION"] = True
+    response = client.get("/assets", headers=dict(auth("admin"), **{"X-Fault-Injection": "500"}))
+    assert response.status_code == 500 and "error_id" in response.get_json()
+
+
+def test_503_database_down(client, auth, database_offline):
+    database_offline()
+    assert client.get("/assets", headers=auth("admin")).status_code == 503

@@ -83,6 +83,18 @@ services:
   # ---- end Yehia Afesh ------------------------------------------------------
 
   # ---- Abdul Rahman Habbal: threats, reports, playbooks (added in his branch) ----
+  threat-feed:
+    build:
+      context: .
+      dockerfile: external/mock_threat_feed/Dockerfile
+    image: sidrms-mock-threat-feed:2.0.0
+    container_name: sidrms-threat-feed
+    networks: [sidrms-net]
+    restart: unless-stopped
+    ports: ["8010:5010"]
+    environment:
+      MOCK_FEED_API_KEY: ${THREAT_FEED_API_KEY:?Set THREAT_FEED_API_KEY in .env}
+
   threats:
     <<: *service
     build:
@@ -91,6 +103,13 @@ services:
     image: sidrms-threats:2.0.0
     container_name: sidrms-threats
     ports: ["8004:5004"]
+    environment:
+      <<: *service-env
+      THREAT_FEED_URL: http://threat-feed:5010
+      THREAT_FEED_API_KEY: ${THREAT_FEED_API_KEY:?Set THREAT_FEED_API_KEY in .env}
+      THREAT_FEED_TIMEOUT_SECONDS: ${THREAT_FEED_TIMEOUT_SECONDS:-2}
+      FEED_BREAKER_FAILURES: ${FEED_BREAKER_FAILURES:-3}
+      FEED_BREAKER_RECOVERY_SECONDS: ${FEED_BREAKER_RECOVERY_SECONDS:-30}
 
   reports:
     <<: *service

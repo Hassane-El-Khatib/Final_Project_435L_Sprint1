@@ -13,9 +13,11 @@ from common.errors import ConflictError, NotFoundError, ValidationError
 from common.responses import success
 from common.validators import Validator
 from services.threats.models import ThreatValueValidator
+from services.threats.enrichment import blueprint as enrichment_blueprint
 from services.threats.repository import ThreatRepository
 
 app = create_app("threats")
+app.register_blueprint(enrichment_blueprint)
 threats = ThreatRepository()
 value_validator = ThreatValueValidator()
 

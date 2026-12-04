@@ -1,0 +1,52 @@
+Service: playbooks   Label: before   Tool: line_profiler
+Python 3.12.6 on Windows-11-10.0.26300-SP0 (8 CPUs), SQLite 3.45.3
+Workload repeated 20 times; table sizes: action_history=48005, assets=8, incidents=4, investigation_notes=1, notifications=3, playbooks=302, response_actions=12009, threats=8, users=8, vulnerabilities=5
+
+Timer unit: 0.001 s
+
+Total time: 6.28207 s
+File: C:\Users\user\Documents\Final_Project_435L_Sprint1\services\playbooks\repository.py
+Function: ActionHistoryRepository.for_action at line 92
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    92                                               def for_action(self, action_id):
+    93                                                   """Return the history of one action, oldest first."""
+    94      2520          2.8      0.0      0.0          sql = ("SELECT action_history.*, users.full_name AS changed_by_name FROM action_history "
+    95                                                          "LEFT JOIN users ON users.user_id = action_history.changed_by "
+    96                                                          "WHERE action_id = ? ORDER BY changed_at, history_id")
+    97      2520       6279.3      2.5    100.0          return self.fetch_all(sql, (action_id,))
+
+Total time: 0.218399 s
+File: C:\Users\user\Documents\Final_Project_435L_Sprint1\services\playbooks\repository.py
+Function: ActionRepository.for_playbook at line 63
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    63                                               def for_playbook(self, playbook_id):
+    64                                                   """Return the actions of a playbook in step order."""
+    65        80          0.2      0.0      0.1          sql = f"{SELECT_ACTION} WHERE response_actions.playbook_id = ? ORDER BY response_actions.step_number"
+    66        80        218.2      2.7     99.9          return self.fetch_all(sql, (playbook_id,))
+
+Total time: 0.210853 s
+File: C:\Users\user\Documents\Final_Project_435L_Sprint1\services\playbooks\repository.py
+Function: PlaybookRepository.get_details at line 28
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    28                                               def get_details(self, playbook_id):
+    29                                                   """Return one playbook with its creator's name and action counts."""
+    30        80        210.9      2.6    100.0          return self.fetch_one(f"{SELECT_PLAYBOOK} WHERE playbooks.playbook_id = ?", (playbook_id,))
+
+Total time: 6.54529 s
+File: C:\Users\user\Documents\Final_Project_435L_Sprint1\common\base_repository.py
+Function: BaseRepository.fetch_all at line 52
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    52                                               def fetch_all(self, sql, params=()):
+    53                                                   """Run a SELECT and return all rows as models."""
+    54      5240       3140.2      0.6     48.0          with Database.session() as connection:
+    55      2620       3234.1      1.2     49.4              rows = connection.execute(sql, params).fetchall()
+    56      2620        170.9      0.1      2.6          return [self._to_model(row) for row in rows]
+

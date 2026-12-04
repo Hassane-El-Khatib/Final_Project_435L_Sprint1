@@ -1,0 +1,13 @@
+Before/after comparison for the playbooks service
+Same workload, repeated 20 times, same data set.
+
+request                                 before ms  after ms   change
+open playbook (40 steps)                  101.420    31.399   -69.0%
+open seed playbook                         17.403    25.363    45.7%
+list critical playbooks                     4.993    16.038   221.2%
+reassign an action                          8.637    25.690   197.4%
+
+cProfile function calls : 653601 -> 322181 (-50.7%)
+cProfile total time (s) : 6.8142 -> 2.7606
+tracemalloc peak (KiB)  : 228.5 -> 229.3
+RSS peak (MiB)          : 50.75 -> 50.38

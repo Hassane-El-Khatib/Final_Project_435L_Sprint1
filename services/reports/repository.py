@@ -6,7 +6,7 @@ from common.errors import ValidationError
 ALLOWED = {
     "users": ("role", "account_status"),
     "assets": ("asset_type", "status", "criticality"),
-    "incidents": ("severity", "status", "category"),
+    "incidents": ("severity", "status", "category", "assigned_analyst_id"),
     "threats": ("severity", "threat_type"),
     "vulnerabilities": ("severity", "status"),
     "logs": ("action", "related_service", "severity"),
@@ -41,6 +41,35 @@ class ReportRepository:
         for row in self._rows(f"SELECT {column}, COUNT(*) FROM {table} GROUP BY {column} ORDER BY {column}"):
             result[row[0]] = row[1]
         return result
+
+    @staticmethod
+    def connection():
+        """Open one connection that a whole report can reuse (context manager)."""
+        return Database.session()
+
+    def crosstab(self, table, columns, connection):
+        """Return [(value_1, ..., value_n, count)] for every combination of ``columns`` in one table scan.
+
+        Sprint II optimisation: a report used to run COUNT(*) and GROUP BY queries one after the other,
+        each opening its own connection and scanning the same table again. One GROUP BY over all the
+        columns a report needs gives every total, conditional count and distribution in a single scan.
+        """
+        for column in columns:
+            self._check(table, column.split(" ")[0])
+        rows = connection.execute(f"SELECT {', '.join(columns)}, COUNT(*) FROM {table} "
+                                  f"GROUP BY {', '.join(str(i + 1) for i in range(len(columns)))}").fetchall()
+        return [tuple(row) for row in rows]
+
+    def conditional_counts(self, table, conditions, connection):
+        """Return {"total": n, name: count, ...} for several conditions with one scan and no sorting.
+
+        ``conditions`` maps a result name to a SQL condition written in this module (never from a request).
+        """
+        self._check(table)
+        names = list(conditions)
+        sums = "".join(f", SUM(CASE WHEN {conditions[name]} THEN 1 ELSE 0 END)" for name in names)
+        row = connection.execute(f"SELECT COUNT(*){sums} FROM {table}").fetchone()
+        return {"total": row[0], **{name: row[index + 1] or 0 for index, name in enumerate(names)}}
 
     def top_actions(self, limit=5):
         """Return the most frequent audit-log actions."""

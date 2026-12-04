@@ -1,0 +1,38 @@
+Service: reports   Label: after   Tool: memory_profiler and tracemalloc
+Python 3.12.6 on Windows-11-10.0.26300-SP0 (8 CPUs), SQLite 3.45.3
+Workload repeated 10 times; table sizes: action_history=5, assets=3008, incidents=30004, investigation_notes=1, logs=60000, notifications=3, playbooks=2, response_actions=9, threats=20008, users=2008, vulnerabilities=30005
+
+tracemalloc peak for one pass : 4984.9 KiB
+RSS at start / peak (MiB)     : 52.69 / 57.43
+
+Filename: C:\Users\user\Documents\Final_Project_435L_Sprint1\services\reports\builder.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    46   52.363 MiB   52.363 MiB           1       def summary(self):
+    47                                                 """Overall security status."""
+    48   52.363 MiB    0.000 MiB           5           severity_conditions = {severity: f"severity = '{severity}'" for severity in SEVERITIES}
+    49   53.227 MiB   -1.039 MiB           2           with self.repo.connection() as connection:
+    50   52.637 MiB    0.230 MiB           1               users = self.repo.crosstab("users", ["role"], connection)
+    51   52.637 MiB    0.000 MiB           1               assets = self.repo.conditional_counts("assets", {}, connection)
+    52   54.309 MiB    1.672 MiB           2               incidents = self.repo.conditional_counts(
+    53   52.637 MiB    0.000 MiB           1                   "incidents", dict(severity_conditions, open=f"status IN {OPEN_INCIDENT_STATUSES}"), connection)
+    54   54.309 MiB    0.000 MiB           1               threats = self.repo.conditional_counts("threats", {"critical": "severity = 'Critical'"}, connection)
+    55   54.309 MiB    0.000 MiB           2               vulnerabilities = self.repo.conditional_counts(
+    56   54.309 MiB    0.000 MiB           2                   "vulnerabilities", {"open": f"status NOT IN {CLOSED_VULNERABILITY_STATUSES}",
+    57   54.309 MiB    0.000 MiB           2                                       "critical": "severity = 'Critical'"}, connection)
+    58   52.527 MiB    0.000 MiB           1           return {
+    59   53.227 MiB    0.000 MiB           1               "users": total(users),
+    60   53.227 MiB    0.000 MiB           1               "assets": assets["total"],
+    61   53.227 MiB    0.000 MiB           1               "open_incidents": incidents["open"],
+    62   53.227 MiB    0.000 MiB           1               "critical_threats": threats["critical"],
+    63   53.227 MiB    0.000 MiB           1               "total_incidents": incidents["total"],
+    64   53.227 MiB    0.000 MiB           5               "incidents_by_severity": {severity: incidents[severity] for severity in SEVERITIES},
+    65   53.227 MiB    0.000 MiB           1               "threats": threats["total"],
+    66   53.227 MiB    0.000 MiB           1               "open_vulnerabilities": vulnerabilities["open"],
+    67   53.227 MiB    0.000 MiB           1               "critical_vulnerabilities": vulnerabilities["critical"],
+    68   53.227 MiB    0.000 MiB           1               "users_by_role": distribution(users, 0, ROLES),
+    69   52.527 MiB   -0.699 MiB           1               "recent_activities": self.repo.recent_logs(5),
+    70                                                 }
+
+

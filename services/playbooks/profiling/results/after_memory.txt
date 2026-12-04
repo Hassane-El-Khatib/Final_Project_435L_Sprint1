@@ -1,0 +1,37 @@
+Service: playbooks   Label: after   Tool: memory_profiler and tracemalloc
+Python 3.12.6 on Windows-11-10.0.26300-SP0 (8 CPUs), SQLite 3.45.3
+Workload repeated 20 times; table sizes: action_history=48005, assets=8, incidents=4, investigation_notes=1, notifications=3, playbooks=302, response_actions=12009, threats=8, users=8, vulnerabilities=5
+
+tracemalloc peak for one pass : 229.3 KiB
+RSS at start / peak (MiB)     : 49.6 / 50.38
+
+Filename: C:\Users\user\Documents\Final_Project_435L_Sprint1\services\playbooks\repository.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    63   50.508 MiB  201.777 MiB           4       def for_playbook(self, playbook_id):
+    64                                                 """Return the actions of a playbook in step order."""
+    65   50.508 MiB    0.000 MiB           4           sql = f"{SELECT_ACTION} WHERE response_actions.playbook_id = ? ORDER BY response_actions.step_number"
+    66   50.508 MiB    0.000 MiB           4           return self.fetch_all(sql, (playbook_id,))
+
+
+Filename: C:\Users\user\Documents\Final_Project_435L_Sprint1\services\playbooks\repository.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    92   50.508 MiB  201.773 MiB           4       def for_playbook(self, playbook_id):
+    93                                                 """Return {action_id: [history entries oldest first]} for every action of a playbook in one query.
+    94                                         
+    95                                                 Sprint II optimisation: opening a playbook used to run one history query (and open one
+    96                                                 connection) per action - the N+1 query problem. With 40 actions that was 41 queries.
+    97                                                 """
+    98   50.508 MiB    0.000 MiB           4           sql = ("SELECT action_history.*, users.full_name AS changed_by_name FROM action_history "
+    99                                                        "JOIN response_actions ON response_actions.action_id = action_history.action_id "
+   100                                                        "LEFT JOIN users ON users.user_id = action_history.changed_by "
+   101                                                        "WHERE response_actions.playbook_id = ? ORDER BY action_history.changed_at, action_history.history_id")
+   102   50.508 MiB    0.000 MiB           4           grouped = {}
+   103   50.508 MiB    0.004 MiB         489           for entry in self.fetch_all(sql, (playbook_id,)):
+   104   50.508 MiB    0.000 MiB         485               grouped.setdefault(entry.action_id, []).append(entry)
+   105   50.508 MiB    0.000 MiB           4           return grouped
+
+

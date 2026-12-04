@@ -1,0 +1,38 @@
+{
+  "ip": {
+    "203.0.113.77": {"ioc_type": "ipv4", "verdict": "MALICIOUS", "risk_score": 92,
+      "labels": ["c2", "banking-trojan", "<b>emotet</b>"],
+      "first_seen": "2025-11-02T10:12:00Z", "last_seen": "2026-11-28T08:40:00Z",
+      "summary": "<script>alert('xss')</script>Command-and-control server of the Emotet banking trojan, active since November 2025.",
+      "refs": ["https://intel.mockti.example/reports/emotet-c2", "javascript:alert(1)", "http://insecure.example/report"]},
+    "198.51.100.23": {"ioc_type": "ipv4", "verdict": "SUSPICIOUS", "risk_score": 64,
+      "labels": ["ssh-bruteforce", "scanner"],
+      "first_seen": "2026-08-14T22:05:00Z", "last_seen": "2026-11-30T03:11:00Z",
+      "summary": "Source of SSH brute-force campaigns against hosting providers.",
+      "refs": ["https://intel.mockti.example/reports/ssh-bruteforce"]},
+    "192.0.2.10": {"ioc_type": "ipv4", "verdict": "BENIGN", "risk_score": 3,
+      "labels": ["cdn"], "first_seen": "2024-01-01T00:00:00Z", "last_seen": "2026-12-01T00:00:00Z",
+      "summary": "Content delivery network edge node.", "refs": []}
+  },
+  "domain": {
+    "secure-login-example.net": {"ioc_type": "domain", "verdict": "MALICIOUS", "risk_score": 88,
+      "labels": ["phishing", "credential-harvesting"],
+      "first_seen": "2026-10-03T09:00:00Z", "last_seen": "2026-11-29T17:45:00Z",
+      "summary": "Phishing kit imitating corporate single sign-on portals.",
+      "refs": ["https://intel.mockti.example/reports/sso-phishing"]},
+    "update-check-example.org": {"ioc_type": "domain", "verdict": "MALICIOUS", "risk_score": 75,
+      "labels": ["malware-distribution", "fake-updates"],
+      "first_seen": "2026-05-20T12:00:00Z", "last_seen": "2026-11-15T06:30:00Z",
+      "summary": "Serves fake browser updates that install a loader.",
+      "refs": ["https://intel.mockti.example/reports/fake-updates"]}
+  },
+  "hash": {
+    "44d88612fea8a8f36de82e1278abb02f": {"ioc_type": "md5", "verdict": "TEST_FILE", "risk_score": 10,
+      "labels": ["eicar", "test-file"], "first_seen": "2006-01-01T00:00:00Z", "last_seen": "2026-12-01T00:00:00Z",
+      "summary": "EICAR anti-malware test file. Not malicious.", "refs": ["https://www.eicar.org/download-anti-malware-testfile/"]},
+    "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f": {"ioc_type": "sha256", "verdict": "TEST_FILE",
+      "risk_score": 10, "labels": ["eicar", "test-file"], "first_seen": "2006-01-01T00:00:00Z",
+      "last_seen": "2026-12-01T00:00:00Z", "summary": "EICAR anti-malware test file. Not malicious.",
+      "refs": ["https://www.eicar.org/download-anti-malware-testfile/"]}
+  }
+}

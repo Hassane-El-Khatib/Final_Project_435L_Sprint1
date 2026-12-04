@@ -13,9 +13,11 @@ from common.errors import ConflictError, NotFoundError, ValidationError
 from common.responses import success
 from common.validators import Validator
 from services.threats.models import ThreatValueValidator
+from services.threats.enrichment import blueprint as enrichment_blueprint
 from services.threats.repository import ThreatRepository
 
 app = create_app("threats")
+app.register_blueprint(enrichment_blueprint)
 threats = ThreatRepository()
 value_validator = ThreatValueValidator()
 
@@ -30,6 +32,16 @@ def find_threat_or_404(threat_id):
     if threat is None:
         raise NotFoundError(f"Threat {threat_id} not found")
     return threat
+
+
+def exact_indicator(threat_type, threat_value):
+    """Return the normalised value when it is a complete indicator of the given type, otherwise None."""
+    if threat_type is None or threat_value is None or threat_type in ("Malware Signature", "Other"):
+        return None
+    try:
+        return value_validator.validate(threat_type, threat_value)
+    except ValidationError:
+        return None
 
 
 @app.route("/threats", methods=["POST"])
@@ -107,7 +119,8 @@ def search_threats():
     if "source" in args:
         filters["source"] = Validator.text(args["source"], "source", 1, 100)
 
-    result = [threat.to_dict() for threat in threats.search_threats(**filters)]
+    exact = exact_indicator(filters.get("threat_type"), filters.get("threat_value"))
+    result = [threat.to_dict() for threat in threats.search_threats(**filters, exact_value=exact)]
     message = "Threat indicators retrieved successfully" if result else "No threat indicators match the given filters"
     return success(result, message, filters=dict(args))
 

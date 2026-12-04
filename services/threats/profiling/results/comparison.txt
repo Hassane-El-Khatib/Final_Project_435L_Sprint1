@@ -1,0 +1,15 @@
+Before/after comparison for the threats service
+Same workload, repeated 20 times, same data set.
+
+request                                 before ms  after ms   change
+exact IP lookup                            10.073     4.297   -57.3%
+exact domain lookup                        11.038     3.816   -65.4%
+exact hash lookup                          14.959     3.841   -74.3%
+partial domain search                      11.741     6.562   -44.1%
+critical from a source                     50.358    35.808   -28.9%
+one indicator                               5.281     4.415   -16.4%
+
+cProfile function calls : 397201 -> 398661 (0.4%)
+cProfile total time (s) : 1.7882 -> 1.5415
+tracemalloc peak (KiB)  : 2322.9 -> 2323.3
+RSS peak (MiB)          : 54.07 -> 53.37

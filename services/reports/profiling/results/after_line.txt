@@ -1,0 +1,101 @@
+Service: reports   Label: after   Tool: line_profiler
+Python 3.12.6 on Windows-11-10.0.26300-SP0 (8 CPUs), SQLite 3.45.3
+Workload repeated 10 times; table sizes: action_history=5, assets=3008, incidents=30004, investigation_notes=1, logs=60000, notifications=3, playbooks=2, response_actions=9, threats=20008, users=2008, vulnerabilities=30005
+
+Timer unit: 0.001 s
+
+Total time: 1.04791 s
+File: C:\Users\user\Documents\Final_Project_435L_Sprint1\services\reports\builder.py
+Function: ReportBuilder.summary at line 46
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    46                                               def summary(self):
+    47                                                   """Overall security status."""
+    48        10          0.0      0.0      0.0          severity_conditions = {severity: f"severity = '{severity}'" for severity in SEVERITIES}
+    49        20         23.4      1.2      2.2          with self.repo.connection() as connection:
+    50        10         26.7      2.7      2.5              users = self.repo.crosstab("users", ["role"], connection)
+    51        10          1.1      0.1      0.1              assets = self.repo.conditional_counts("assets", {}, connection)
+    52        20        163.7      8.2     15.6              incidents = self.repo.conditional_counts(
+    53        10          0.1      0.0      0.0                  "incidents", dict(severity_conditions, open=f"status IN {OPEN_INCIDENT_STATUSES}"), connection)
+    54        10         36.9      3.7      3.5              threats = self.repo.conditional_counts("threats", {"critical": "severity = 'Critical'"}, connection)
+    55        20        102.1      5.1      9.7              vulnerabilities = self.repo.conditional_counts(
+    56        20          0.1      0.0      0.0                  "vulnerabilities", {"open": f"status NOT IN {CLOSED_VULNERABILITY_STATUSES}",
+    57        20          0.0      0.0      0.0                                      "critical": "severity = 'Critical'"}, connection)
+    58        10          0.0      0.0      0.0          return {
+    59        10          0.2      0.0      0.0              "users": total(users),
+    60        10          0.0      0.0      0.0              "assets": assets["total"],
+    61        10          0.0      0.0      0.0              "open_incidents": incidents["open"],
+    62        10          0.0      0.0      0.0              "critical_threats": threats["critical"],
+    63        10          0.0      0.0      0.0              "total_incidents": incidents["total"],
+    64        10          0.0      0.0      0.0              "incidents_by_severity": {severity: incidents[severity] for severity in SEVERITIES},
+    65        10          0.0      0.0      0.0              "threats": threats["total"],
+    66        10          0.0      0.0      0.0              "open_vulnerabilities": vulnerabilities["open"],
+    67        10          0.0      0.0      0.0              "critical_vulnerabilities": vulnerabilities["critical"],
+    68        10          0.1      0.0      0.0              "users_by_role": distribution(users, 0, ROLES),
+    69        10        693.4     69.3     66.2              "recent_activities": self.repo.recent_logs(5),
+    70                                                   }
+
+Total time: 0.859339 s
+File: C:\Users\user\Documents\Final_Project_435L_Sprint1\services\reports\builder.py
+Function: ReportBuilder.activity at line 124
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+   124                                               def activity(self):
+   125                                                   """Security activity statistics from the audit log."""
+   126        20         21.6      1.1      2.5          with self.repo.connection() as connection:
+   127        10        835.7     83.6     97.3              rows = self.repo.crosstab("logs", ["action", "related_service", "severity"], connection)
+   128        10          0.2      0.0      0.0          actions = Counter()
+   129       250          0.2      0.0      0.0          for row in rows:
+   130       240          0.4      0.0      0.0              actions[row[0]] += row[-1]
+   131        10          0.0      0.0      0.0          successful = actions["LOGIN_SUCCESS"]
+   132        10          0.0      0.0      0.0          failed = actions["LOGIN_FAILED"]
+   133        10          0.2      0.0      0.0          top = sorted(actions.items(), key=lambda item: (-item[1], item[0]))[:5]
+   134        10          0.0      0.0      0.0          return {
+   135        10          0.3      0.0      0.0              "total_activities": total(rows),
+   136        10          0.0      0.0      0.0              "login_attempts": successful + failed,
+   137        10          0.0      0.0      0.0              "successful_logins": successful,
+   138        10          0.0      0.0      0.0              "failed_logins": failed,
+   139        10          0.0      0.0      0.0              "unauthorized_attempts": actions["UNAUTHORIZED_ACCESS"],
+   140        10          0.0      0.0      0.0              "most_performed_actions": [{"action": action, "count": count} for action, count in top],
+   141        10          0.3      0.0      0.0              "by_service": distribution(rows, 1, SERVICES),
+   142        10          0.3      0.0      0.0              "by_severity": distribution(rows, 2, LOG_SEVERITIES),
+   143                                                   }
+
+Total time: 1.84128 s
+File: C:\Users\user\Documents\Final_Project_435L_Sprint1\services\reports\repository.py
+Function: ReportRepository.crosstab at line 50
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    50                                               def crosstab(self, table, columns, connection):
+    51                                                   """Return [(value_1, ..., value_n, count)] for every combination of ``columns`` in one table scan.
+    52                                           
+    53                                                   Sprint II optimisation: a report used to run COUNT(*) and GROUP BY queries one after the other,
+    54                                                   each opening its own connection and scanning the same table again. One GROUP BY over all the
+    55                                                   columns a report needs gives every total, conditional count and distribution in a single scan.
+    56                                                   """
+    57       210          0.2      0.0      0.0          for column in columns:
+    58       150          0.5      0.0      0.0              self._check(table, column.split(" ")[0])
+    59       180       1552.7      8.6     84.3          rows = connection.execute(f"SELECT {', '.join(columns)}, COUNT(*) FROM {table} "
+    60       120        286.9      2.4     15.6                                    f"GROUP BY {', '.join(str(i + 1) for i in range(len(columns)))}").fetchall()
+    61        60          1.0      0.0      0.1          return [tuple(row) for row in rows]
+
+Total time: 0.303177 s
+File: C:\Users\user\Documents\Final_Project_435L_Sprint1\services\reports\repository.py
+Function: ReportRepository.conditional_counts at line 63
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    63                                               def conditional_counts(self, table, conditions, connection):
+    64                                                   """Return {"total": n, name: count, ...} for several conditions with one scan and no sorting.
+    65                                           
+    66                                                   ``conditions`` maps a result name to a SQL condition written in this module (never from a request).
+    67                                                   """
+    68        40          0.1      0.0      0.0          self._check(table)
+    69        40          0.1      0.0      0.0          names = list(conditions)
+    70        40          0.3      0.0      0.1          sums = "".join(f", SUM(CASE WHEN {conditions[name]} THEN 1 ELSE 0 END)" for name in names)
+    71        40        302.3      7.6     99.7          row = connection.execute(f"SELECT COUNT(*){sums} FROM {table}").fetchone()
+    72        40          0.3      0.0      0.1          return {"total": row[0], **{name: row[index + 1] or 0 for index, name in enumerate(names)}}
+

@@ -1,0 +1,74 @@
+{
+  "label": "after",
+  "service": "threats",
+  "environment": {
+    "python": "3.12.6",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "cpu_count": 8,
+    "sqlite": "3.45.3",
+    "repeat": 20,
+    "table_rows": {
+      "action_history": 5,
+      "assets": 8,
+      "incidents": 4,
+      "investigation_notes": 1,
+      "logs": 0,
+      "notifications": 3,
+      "playbooks": 2,
+      "response_actions": 9,
+      "schema_migrations": 0,
+      "threats": 30008,
+      "users": 8,
+      "vulnerabilities": 5
+    }
+  },
+  "requests": {
+    "exact IP lookup": {
+      "mean_ms": 4.297,
+      "median_ms": 3.918,
+      "p95_ms": 6.757,
+      "samples": 20
+    },
+    "exact domain lookup": {
+      "mean_ms": 3.816,
+      "median_ms": 3.679,
+      "p95_ms": 5.069,
+      "samples": 20
+    },
+    "exact hash lookup": {
+      "mean_ms": 3.841,
+      "median_ms": 3.713,
+      "p95_ms": 5.38,
+      "samples": 20
+    },
+    "partial domain search": {
+      "mean_ms": 6.562,
+      "median_ms": 6.158,
+      "p95_ms": 10.349,
+      "samples": 20
+    },
+    "critical from a source": {
+      "mean_ms": 35.808,
+      "median_ms": 32.534,
+      "p95_ms": 48.665,
+      "samples": 20
+    },
+    "one indicator": {
+      "mean_ms": 4.415,
+      "median_ms": 4.04,
+      "p95_ms": 5.826,
+      "samples": 20
+    }
+  },
+  "cprofile": {
+    "function_calls": 398661,
+    "seconds": 1.5415
+  },
+  "memory": {
+    "tracemalloc_peak_kib": 2323.3,
+    "rss_start_mib": 50.94,
+    "rss_peak_mib": 53.37,
+    "rss_growth_mib": 2.43
+  }
+}

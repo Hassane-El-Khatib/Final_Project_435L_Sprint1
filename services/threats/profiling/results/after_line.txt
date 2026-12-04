@@ -1,0 +1,64 @@
+Service: threats   Label: after   Tool: line_profiler
+Python 3.12.6 on Windows-11-10.0.26300-SP0 (8 CPUs), SQLite 3.45.3
+Workload repeated 20 times; table sizes: action_history=5, assets=8, incidents=4, investigation_notes=1, notifications=3, playbooks=2, response_actions=9, threats=30008, users=8, vulnerabilities=5
+
+Timer unit: 0.001 s
+
+Total time: 1.18929 s
+File: C:\Users\user\Documents\Final_Project_435L_Sprint1\services\threats\repository.py
+Function: ThreatRepository.search_threats at line 34
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    34                                               def search_threats(self, threat_type=None, threat_value=None, severity=None, source=None, exact_value=None):
+    35                                                   """Return threats matching every given filter (AND); value and source are partial matches.
+    36                                           
+    37                                                   Sprint II optimisation: when the caller gives a type and a complete, valid indicator
+    38                                                   (exact_value), it is matched with threat_value = ?, which SQLite answers from the
+    39                                                   UNIQUE (threat_type, threat_value) index instead of scanning every row with LIKE.
+    40                                                   LIKE is already case-insensitive for ASCII in SQLite, so the extra LOWER() calls were dropped.
+    41                                                   """
+    42       100          0.1      0.0      0.0          conditions = []
+    43       100          0.1      0.0      0.0          params = []
+    44       100          0.0      0.0      0.0          if threat_type is not None:
+    45        80          0.1      0.0      0.0              conditions.append("threats.threat_type = ?")
+    46        80          0.0      0.0      0.0              params.append(threat_type)
+    47       100          0.0      0.0      0.0          if exact_value is not None:
+    48        60          0.0      0.0      0.0              conditions.append("threats.threat_value = ?")
+    49        60          0.0      0.0      0.0              params.append(exact_value)
+    50        40          0.0      0.0      0.0          elif threat_value is not None:
+    51        20          0.0      0.0      0.0              conditions.append("threats.threat_value LIKE ?")
+    52        20          0.0      0.0      0.0              params.append(f"%{threat_value}%")
+    53       100          0.0      0.0      0.0          if severity is not None:
+    54        20          0.0      0.0      0.0              conditions.append("threats.severity = ?")
+    55        20          0.0      0.0      0.0              params.append(severity)
+    56       100          0.0      0.0      0.0          if source is not None:
+    57        20          0.0      0.0      0.0              conditions.append("threats.source LIKE ?")
+    58        20          0.0      0.0      0.0              params.append(f"%{source}%")
+    59       100          0.7      0.0      0.1          where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
+    60       100          0.1      0.0      0.0          sql = f"{SELECT_WITH_USER}{where} ORDER BY threats.date_added DESC, threats.threat_id DESC"
+    61       100       1187.9     11.9     99.9          return self.fetch_all(sql, tuple(params))
+
+Total time: 1.18367 s
+File: C:\Users\user\Documents\Final_Project_435L_Sprint1\common\base_repository.py
+Function: BaseRepository.fetch_all at line 52
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    52                                               def fetch_all(self, sql, params=()):
+    53                                                   """Run a SELECT and return all rows as models."""
+    54       200        158.4      0.8     13.4          with Database.session() as connection:
+    55       100        498.2      5.0     42.1              rows = connection.execute(sql, params).fetchall()
+    56       100        527.1      5.3     44.5          return [self._to_model(row) for row in rows]
+
+Total time: 0.305532 s
+File: C:\Users\user\Documents\Final_Project_435L_Sprint1\services\threats\models.py
+Function: Threat.from_row at line 28
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    28                                               @classmethod
+    29                                               def from_row(cls, row):
+    30                                                   """Build a Threat from a database row (``added_by_name`` is present when joined with users)."""
+    31     38420        305.5      0.0    100.0          return cls(**{key: row[key] for key in row.keys()})
+

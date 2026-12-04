@@ -1,0 +1,62 @@
+{
+  "label": "before",
+  "service": "playbooks",
+  "environment": {
+    "python": "3.12.6",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "cpu_count": 8,
+    "sqlite": "3.45.3",
+    "repeat": 20,
+    "table_rows": {
+      "action_history": 48005,
+      "assets": 8,
+      "incidents": 4,
+      "investigation_notes": 1,
+      "logs": 0,
+      "notifications": 3,
+      "playbooks": 302,
+      "response_actions": 12009,
+      "schema_migrations": 0,
+      "threats": 8,
+      "users": 8,
+      "vulnerabilities": 5
+    }
+  },
+  "requests": {
+    "open playbook (40 steps)": {
+      "mean_ms": 101.42,
+      "median_ms": 99.294,
+      "p95_ms": 122.211,
+      "samples": 60
+    },
+    "open seed playbook": {
+      "mean_ms": 17.403,
+      "median_ms": 16.77,
+      "p95_ms": 21.428,
+      "samples": 20
+    },
+    "list critical playbooks": {
+      "mean_ms": 4.993,
+      "median_ms": 4.805,
+      "p95_ms": 6.064,
+      "samples": 20
+    },
+    "reassign an action": {
+      "mean_ms": 8.637,
+      "median_ms": 8.455,
+      "p95_ms": 10.668,
+      "samples": 20
+    }
+  },
+  "cprofile": {
+    "function_calls": 653601,
+    "seconds": 6.8142
+  },
+  "memory": {
+    "tracemalloc_peak_kib": 228.5,
+    "rss_start_mib": 50.55,
+    "rss_peak_mib": 50.75,
+    "rss_growth_mib": 0.21
+  }
+}

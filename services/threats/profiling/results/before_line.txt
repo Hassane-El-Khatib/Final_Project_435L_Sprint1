@@ -1,0 +1,55 @@
+Service: threats   Label: before   Tool: line_profiler
+Python 3.12.6 on Windows-11-10.0.26300-SP0 (8 CPUs), SQLite 3.45.3
+Workload repeated 20 times; table sizes: action_history=5, assets=8, incidents=4, investigation_notes=1, notifications=3, playbooks=2, response_actions=9, threats=30008, users=8, vulnerabilities=5
+
+Timer unit: 0.001 s
+
+Total time: 2.30237 s
+File: C:\Users\user\Documents\Final_Project_435L_Sprint1\services\threats\repository.py
+Function: ThreatRepository.search_threats at line 34
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    34                                               def search_threats(self, threat_type=None, threat_value=None, severity=None, source=None):
+    35                                                   """Return threats matching every given filter (AND); value and source are partial matches."""
+    36       100          0.2      0.0      0.0          conditions = []
+    37       100          0.1      0.0      0.0          params = []
+    38       100          0.1      0.0      0.0          if threat_type is not None:
+    39        80          0.1      0.0      0.0              conditions.append("threats.threat_type = ?")
+    40        80          0.1      0.0      0.0              params.append(threat_type)
+    41       100          0.1      0.0      0.0          if threat_value is not None:
+    42        80          0.1      0.0      0.0              conditions.append("LOWER(threats.threat_value) LIKE LOWER(?)")
+    43        80          0.1      0.0      0.0              params.append(f"%{threat_value}%")
+    44       100          0.1      0.0      0.0          if severity is not None:
+    45        20          0.0      0.0      0.0              conditions.append("threats.severity = ?")
+    46        20          0.0      0.0      0.0              params.append(severity)
+    47       100          0.1      0.0      0.0          if source is not None:
+    48        20          0.0      0.0      0.0              conditions.append("LOWER(threats.source) LIKE LOWER(?)")
+    49        20          0.0      0.0      0.0              params.append(f"%{source}%")
+    50       100          0.2      0.0      0.0          where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
+    51       100          0.2      0.0      0.0          sql = f"{SELECT_WITH_USER}{where} ORDER BY threats.date_added DESC, threats.threat_id DESC"
+    52       100       2301.1     23.0     99.9          return self.fetch_all(sql, tuple(params))
+
+Total time: 2.29414 s
+File: C:\Users\user\Documents\Final_Project_435L_Sprint1\common\base_repository.py
+Function: BaseRepository.fetch_all at line 52
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    52                                               def fetch_all(self, sql, params=()):
+    53                                                   """Run a SELECT and return all rows as models."""
+    54       200        244.2      1.2     10.6          with Database.session() as connection:
+    55       100       1285.5     12.9     56.0              rows = connection.execute(sql, params).fetchall()
+    56       100        764.4      7.6     33.3          return [self._to_model(row) for row in rows]
+
+Total time: 0.437627 s
+File: C:\Users\user\Documents\Final_Project_435L_Sprint1\services\threats\models.py
+Function: Threat.from_row at line 28
+
+Line #      Hits         Time  Per Hit   % Time  Line Contents
+==============================================================
+    28                                               @classmethod
+    29                                               def from_row(cls, row):
+    30                                                   """Build a Threat from a database row (``added_by_name`` is present when joined with users)."""
+    31     38420        437.6      0.0    100.0          return cls(**{key: row[key] for key in row.keys()})
+

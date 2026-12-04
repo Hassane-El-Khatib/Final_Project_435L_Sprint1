@@ -1,0 +1,32 @@
+Service: threats   Label: before   Tool: memory_profiler and tracemalloc
+Python 3.12.6 on Windows-11-10.0.26300-SP0 (8 CPUs), SQLite 3.45.3
+Workload repeated 20 times; table sizes: action_history=5, assets=8, incidents=4, investigation_notes=1, notifications=3, playbooks=2, response_actions=9, threats=30008, users=8, vulnerabilities=5
+
+tracemalloc peak for one pass : 2322.9 KiB
+RSS at start / peak (MiB)     : 52.07 / 54.07
+
+Filename: C:\Users\user\Documents\Final_Project_435L_Sprint1\services\threats\repository.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    34   53.359 MiB   52.988 MiB           5       def search_threats(self, threat_type=None, threat_value=None, severity=None, source=None):
+    35                                                 """Return threats matching every given filter (AND); value and source are partial matches."""
+    36   53.359 MiB    0.000 MiB           5           conditions = []
+    37   53.359 MiB    0.000 MiB           5           params = []
+    38   53.359 MiB    0.000 MiB           5           if threat_type is not None:
+    39   53.359 MiB    0.000 MiB           4               conditions.append("threats.threat_type = ?")
+    40   53.359 MiB    0.000 MiB           4               params.append(threat_type)
+    41   53.359 MiB    0.000 MiB           5           if threat_value is not None:
+    42   53.359 MiB    0.000 MiB           4               conditions.append("LOWER(threats.threat_value) LIKE LOWER(?)")
+    43   53.359 MiB    0.000 MiB           4               params.append(f"%{threat_value}%")
+    44   53.359 MiB    0.000 MiB           5           if severity is not None:
+    45   53.359 MiB    0.000 MiB           1               conditions.append("threats.severity = ?")
+    46   53.359 MiB    0.000 MiB           1               params.append(severity)
+    47   53.359 MiB    0.000 MiB           5           if source is not None:
+    48   53.359 MiB    0.000 MiB           1               conditions.append("LOWER(threats.source) LIKE LOWER(?)")
+    49   53.359 MiB    0.000 MiB           1               params.append(f"%{source}%")
+    50   53.359 MiB    0.000 MiB           5           where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
+    51   53.359 MiB    0.000 MiB           5           sql = f"{SELECT_WITH_USER}{where} ORDER BY threats.date_added DESC, threats.threat_id DESC"
+    52   53.359 MiB   -1.770 MiB           5           return self.fetch_all(sql, tuple(params))
+
+

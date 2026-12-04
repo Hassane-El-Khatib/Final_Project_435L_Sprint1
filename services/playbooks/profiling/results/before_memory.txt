@@ -1,0 +1,17 @@
+Service: playbooks   Label: before   Tool: memory_profiler and tracemalloc
+Python 3.12.6 on Windows-11-10.0.26300-SP0 (8 CPUs), SQLite 3.45.3
+Workload repeated 20 times; table sizes: action_history=48005, assets=8, incidents=4, investigation_notes=1, notifications=3, playbooks=302, response_actions=12009, threats=8, users=8, vulnerabilities=5
+
+tracemalloc peak for one pass : 228.5 KiB
+RSS at start / peak (MiB)     : 50.55 / 50.75
+
+Filename: C:\Users\user\Documents\Final_Project_435L_Sprint1\services\playbooks\repository.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    63   50.770 MiB   48.891 MiB           4       def for_playbook(self, playbook_id):
+    64                                                 """Return the actions of a playbook in step order."""
+    65   50.770 MiB   -1.855 MiB           4           sql = f"{SELECT_ACTION} WHERE response_actions.playbook_id = ? ORDER BY response_actions.step_number"
+    66   50.777 MiB   -1.844 MiB           4           return self.fetch_all(sql, (playbook_id,))
+
+

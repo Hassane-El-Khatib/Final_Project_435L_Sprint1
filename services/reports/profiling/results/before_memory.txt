@@ -1,0 +1,28 @@
+Service: reports   Label: before   Tool: memory_profiler and tracemalloc
+Python 3.12.6 on Windows-11-10.0.26300-SP0 (8 CPUs), SQLite 3.45.3
+Workload repeated 10 times; table sizes: action_history=5, assets=3008, incidents=30004, investigation_notes=1, logs=60000, notifications=3, playbooks=2, response_actions=9, threats=20008, users=2008, vulnerabilities=30005
+
+tracemalloc peak for one pass : 4982.7 KiB
+RSS at start / peak (MiB)     : 53.32 / 59.52
+
+Filename: C:\Users\user\Documents\Final_Project_435L_Sprint1\services\reports\builder.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    27   53.484 MiB   53.484 MiB           1       def summary(self):
+    28                                                 """Overall security status."""
+    29   55.684 MiB    0.000 MiB           1           return {
+    30   53.625 MiB    0.141 MiB           1               "users": self.repo.count("users"),
+    31   53.625 MiB    0.000 MiB           1               "assets": self.repo.count("assets"),
+    32   55.336 MiB    1.711 MiB           1               "open_incidents": self.repo.count("incidents", OPEN_INCIDENT),
+    33   55.375 MiB    0.039 MiB           1               "critical_threats": self.repo.count("threats", "severity = 'Critical'"),
+    34   55.375 MiB    0.000 MiB           1               "total_incidents": self.repo.count("incidents"),
+    35   53.703 MiB   -1.672 MiB           1               "incidents_by_severity": self.repo.group_count("incidents", "severity", SEVERITIES),
+    36   54.070 MiB    0.367 MiB           1               "threats": self.repo.count("threats"),
+    37   55.461 MiB    1.391 MiB           1               "open_vulnerabilities": self.repo.count("vulnerabilities", OPEN_VULNERABILITY),
+    38   55.461 MiB    0.000 MiB           1               "critical_vulnerabilities": self.repo.count("vulnerabilities", "severity = 'Critical'"),
+    39   55.555 MiB    0.094 MiB           1               "users_by_role": self.repo.group_count("users", "role", ROLES),
+    40   55.684 MiB    0.129 MiB           1               "recent_activities": self.repo.recent_logs(5),
+    41                                                 }
+
+

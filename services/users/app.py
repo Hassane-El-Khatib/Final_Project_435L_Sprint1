@@ -7,8 +7,11 @@ from flask import g, request
 
 from common.app_factory import create_app, run_service
 from common.auth import (
+    MFA_PENDING,
     check_password,
+    create_mfa_pending_token,
     create_token,
+    decode_token,
     deny,
     hash_password,
     optional_user,
@@ -17,15 +20,19 @@ from common.auth import (
 )
 from common.clients import log_event, notify
 from common.config import JWT_EXPIRY_MINUTES
-from common.constants import ACCOUNT_STATUSES, ADMIN, AUDITOR, REGULAR, ROLES
+from common.constants import ACCOUNT_STATUSES, ADMIN, ANALYST, AUDITOR, REGULAR, ROLES
 from common.errors import AuthError, ConflictError, ForbiddenError, NotFoundError, ValidationError
 from common.rate_limit import client_ip, rate_limit
 from common.responses import success
 from common.validators import Validator
+from services.users.mfa import MfaRepository, matching_step, new_secret, provisioning_uri
 from services.users.repository import UserRepository
 
 app = create_app("users")
 users = UserRepository()
+mfa = MfaRepository()
+
+MFA_ROLES = (ADMIN, ANALYST)
 
 REGISTER_FIELDS = ["full_name", "username", "email", "password", "department", "role"]
 SELF_UPDATABLE = ["full_name", "email", "department"]
@@ -54,6 +61,30 @@ def login_rate_key():
         user = users.get_by_login(identifier.strip())
         account = f"user-{user.user_id}" if user else identifier.strip().lower()
     return f"login:{client_ip()}:{account}"
+
+
+def mfa_rate_key():
+    """Rate-limit key for the second login step: the account named in the MFA token.
+
+    A 6-digit code has only a million values, so the guesses are counted per account,
+    whatever address they come from; a request without a valid MFA token is counted per address.
+    """
+    data = request.get_json(silent=True)
+    token = data.get("mfa_token") if isinstance(data, dict) else None
+    if isinstance(token, str) and token.strip():
+        try:
+            pending = decode_token(token.strip())
+        except AuthError:
+            pending = {}
+        if pending.get("type") == MFA_PENDING and pending.get("user_id"):
+            return f"login_mfa:user-{pending['user_id']}"
+    return f"login_mfa:ip:{client_ip()}"
+
+
+def require_mfa_if_enrolled():
+    """Refuse a sensitive operation when the caller enrolled MFA but logged in with the password only."""
+    if mfa.is_enabled(g.user["user_id"]) and not g.user.get("mfa"):
+        deny("This operation requires multi-factor authentication; log in again with your authenticator code")
 
 
 @app.route("/users/register", methods=["POST"])
@@ -152,6 +183,15 @@ def login():
         )
         raise ForbiddenError(f"Account is {user.account_status}. Contact a Security Administrator")
 
+    if mfa.is_enabled(user.user_id):
+        log_event(user.user_id, "LOGIN_MFA_REQUIRED", f"Password accepted for {user.username}; waiting for MFA code",
+                  "Information", "users")
+        return success(
+            {"user_id": user.user_id, "username": user.username, "mfa_required": True, "expires_in_minutes": 5},
+            "Password accepted. Send your 6-digit authenticator code to /users/login/mfa",
+            mfa_token=create_mfa_pending_token(user.user_id, user.username),
+        )
+
     users.touch_last_login(user.user_id)
     log_event(user.user_id, "LOGIN_SUCCESS", f"User {user.username} logged in", "Information", "users")
     token = create_token(user.user_id, user.username, user.role)
@@ -165,6 +205,98 @@ def login():
         "Login successful",
         token=token,
     )
+
+
+@app.route("/users/login/mfa", methods=["POST"])
+@rate_limit("login_mfa", "5/60", key=mfa_rate_key)
+def login_mfa():
+    """Second login step for accounts with MFA.
+
+    Body: mfa_token (from /users/login) and code (6 digits from the authenticator app).
+    Returns the normal access token, marked with the claim "mfa": true.
+    Developed by: Hassane El Khatib
+    """
+    data = Validator.body()
+    Validator.require(data, ["mfa_token", "code"])
+    pending = decode_token(Validator.text(data["mfa_token"], "mfa_token", 10, 2000))
+    if pending.get("type") != MFA_PENDING:
+        raise AuthError("mfa_token is not an MFA login token")
+    user = users.get_by_id(pending["user_id"])
+    record = mfa.get_by_id(pending["user_id"])
+    if user is None or record is None or not record.enabled or not user.is_active():
+        raise AuthError("Multi-factor authentication is not available for this account")
+    step = matching_step(record.secret, str(data["code"]).strip(), record.last_used_step)
+    if step is None:
+        log_event(user.user_id, "MFA_FAILED", f"Wrong, expired or reused MFA code for {user.username}", "Warning",
+                  "users")
+        raise AuthError("Invalid or expired authenticator code")
+    mfa.update(user.user_id, {"last_used_step": step})
+    users.touch_last_login(user.user_id)
+    log_event(user.user_id, "LOGIN_SUCCESS", f"User {user.username} logged in with MFA", "Information", "users")
+    return success(
+        {"user_id": user.user_id, "username": user.username, "role": user.role, "mfa": True,
+         "expires_in_minutes": JWT_EXPIRY_MINUTES},
+        "Login successful (multi-factor)",
+        token=create_token(user.user_id, user.username, user.role, mfa=True),
+    )
+
+
+@app.route("/users/mfa/setup", methods=["POST"])
+@require_roles(*MFA_ROLES)
+def mfa_setup():
+    """Start MFA enrolment for the logged-in administrator or analyst.
+
+    Returns a new TOTP secret and its otpauth:// URI (shown only once). MFA becomes active
+    after the first correct code is sent to /users/mfa/enable.
+    Developed by: Hassane El Khatib
+    """
+    if mfa.is_enabled(g.user["user_id"]):
+        raise ConflictError("MFA is already enabled for this account")
+    secret = new_secret()
+    mfa.start_enrolment(g.user["user_id"], secret)
+    log_event(g.user["user_id"], "MFA_SETUP_STARTED", f"MFA enrolment started for {g.user['username']}",
+              "Information", "users")
+    return success({"secret": secret, "otpauth_uri": provisioning_uri(secret, g.user["username"]),
+                    "next_step": "POST /users/mfa/enable with the current 6-digit code"},
+                   "Scan the otpauth URI (or type the secret) in an authenticator app", 201)
+
+
+@app.route("/users/mfa/enable", methods=["POST"])
+@require_roles(*MFA_ROLES)
+def mfa_enable():
+    """Confirm MFA enrolment with the first code from the authenticator app.
+
+    Developed by: Hassane El Khatib
+    """
+    data = Validator.body()
+    Validator.require(data, ["code"])
+    record = mfa.get_by_id(g.user["user_id"])
+    if record is None:
+        raise ValidationError("Start with POST /users/mfa/setup")
+    if record.enabled:
+        raise ConflictError("MFA is already enabled for this account")
+    step = matching_step(record.secret, str(data["code"]).strip())
+    if step is None:
+        log_event(g.user["user_id"], "MFA_FAILED", f"Wrong enrolment code for {g.user['username']}", "Warning",
+                  "users")
+        raise ValidationError("Invalid authenticator code; check the time on your device and try again")
+    mfa.enable(g.user["user_id"], step)
+    log_event(g.user["user_id"], "MFA_ENABLED", f"MFA enabled for {g.user['username']}", "Warning", "users")
+    return success(mfa.get_by_id(g.user["user_id"]).to_dict(),
+                   "MFA enabled. Next logins and sensitive operations need an authenticator code")
+
+
+@app.route("/users/mfa/status", methods=["GET"])
+@require_roles(*MFA_ROLES)
+def mfa_status():
+    """Show whether the logged-in user has MFA and whether the current token was MFA-verified.
+
+    Developed by: Hassane El Khatib
+    """
+    record = mfa.get_by_id(g.user["user_id"])
+    data = record.to_dict() if record else {"user_id": g.user["user_id"], "mfa_enabled": False}
+    data["token_mfa_verified"] = bool(g.user.get("mfa"))
+    return success(data, "MFA status retrieved")
 
 
 @app.route("/users/<int:user_id>", methods=["PUT"])
@@ -199,6 +331,9 @@ def update_user(user_id):
         changes["role"] = Validator.enum(data["role"], ROLES, "role")
     if "account_status" in data:
         changes["account_status"] = Validator.enum(data["account_status"], ACCOUNT_STATUSES, "account_status")
+
+    if is_admin and ("role" in changes or "account_status" in changes):
+        require_mfa_if_enrolled()
 
     if user_id == caller["user_id"] and (
         changes.get("role", user.role) != user.role
@@ -241,6 +376,7 @@ def delete_user(user_id):
     user = find_user_or_404(user_id)
     if user_id == g.user["user_id"]:
         raise ValidationError("You cannot delete your own account")
+    require_mfa_if_enrolled()
     users.delete(user_id)
     log_event(g.user["user_id"], "USER_DELETED", f"User {user.username} (id {user_id}, {user.role}) deleted",
               "Warning", "users")

@@ -1,0 +1,41 @@
+Service: threats   Label: after   Tool: memory_profiler and tracemalloc
+Python 3.12.6 on Windows-11-10.0.26300-SP0 (8 CPUs), SQLite 3.45.3
+Workload repeated 20 times; table sizes: action_history=5, assets=8, incidents=4, investigation_notes=1, notifications=3, playbooks=2, response_actions=9, threats=30008, users=8, vulnerabilities=5
+
+tracemalloc peak for one pass : 2323.3 KiB
+RSS at start / peak (MiB)     : 50.94 / 53.37
+
+Filename: C:\Users\user\Documents\Final_Project_435L_Sprint1\services\threats\repository.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    34   51.227 MiB   50.836 MiB           5       def search_threats(self, threat_type=None, threat_value=None, severity=None, source=None, exact_value=None):
+    35                                                 """Return threats matching every given filter (AND); value and source are partial matches.
+    36                                         
+    37                                                 Sprint II optimisation: when the caller gives a type and a complete, valid indicator
+    38                                                 (exact_value), it is matched with threat_value = ?, which SQLite answers from the
+    39                                                 UNIQUE (threat_type, threat_value) index instead of scanning every row with LIKE.
+    40                                                 LIKE is already case-insensitive for ASCII in SQLite, so the extra LOWER() calls were dropped.
+    41                                                 """
+    42   51.227 MiB    0.000 MiB           5           conditions = []
+    43   51.227 MiB    0.000 MiB           5           params = []
+    44   51.227 MiB    0.000 MiB           5           if threat_type is not None:
+    45   50.969 MiB    0.000 MiB           4               conditions.append("threats.threat_type = ?")
+    46   50.969 MiB    0.000 MiB           4               params.append(threat_type)
+    47   51.227 MiB    0.000 MiB           5           if exact_value is not None:
+    48   50.969 MiB    0.000 MiB           3               conditions.append("threats.threat_value = ?")
+    49   50.969 MiB    0.000 MiB           3               params.append(exact_value)
+    50   51.227 MiB    0.000 MiB           2           elif threat_value is not None:
+    51   50.969 MiB    0.000 MiB           1               conditions.append("threats.threat_value LIKE ?")
+    52   50.969 MiB    0.000 MiB           1               params.append(f"%{threat_value}%")
+    53   51.227 MiB    0.000 MiB           5           if severity is not None:
+    54   51.227 MiB    0.000 MiB           1               conditions.append("threats.severity = ?")
+    55   51.227 MiB    0.000 MiB           1               params.append(severity)
+    56   51.227 MiB    0.000 MiB           5           if source is not None:
+    57   51.227 MiB    0.000 MiB           1               conditions.append("threats.source LIKE ?")
+    58   51.227 MiB    0.000 MiB           1               params.append(f"%{source}%")
+    59   51.227 MiB    0.000 MiB           5           where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
+    60   51.227 MiB    0.000 MiB           5           sql = f"{SELECT_WITH_USER}{where} ORDER BY threats.date_added DESC, threats.threat_id DESC"
+    61   51.227 MiB    0.152 MiB           5           return self.fetch_all(sql, tuple(params))
+
+

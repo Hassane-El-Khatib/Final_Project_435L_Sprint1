@@ -31,21 +31,30 @@ class ThreatRepository(BaseRepository):
         sql = "SELECT threat_id FROM threats WHERE threat_type = ? AND threat_value = ?"
         return self.fetch_value(sql, (threat_type, threat_value))
 
-    def search_threats(self, threat_type=None, threat_value=None, severity=None, source=None):
-        """Return threats matching every given filter (AND); value and source are partial matches."""
+    def search_threats(self, threat_type=None, threat_value=None, severity=None, source=None, exact_value=None):
+        """Return threats matching every given filter (AND); value and source are partial matches.
+
+        Sprint II optimisation: when the caller gives a type and a complete, valid indicator
+        (exact_value), it is matched with threat_value = ?, which SQLite answers from the
+        UNIQUE (threat_type, threat_value) index instead of scanning every row with LIKE.
+        LIKE is already case-insensitive for ASCII in SQLite, so the extra LOWER() calls were dropped.
+        """
         conditions = []
         params = []
         if threat_type is not None:
             conditions.append("threats.threat_type = ?")
             params.append(threat_type)
-        if threat_value is not None:
-            conditions.append("LOWER(threats.threat_value) LIKE LOWER(?)")
+        if exact_value is not None:
+            conditions.append("threats.threat_value = ?")
+            params.append(exact_value)
+        elif threat_value is not None:
+            conditions.append("threats.threat_value LIKE ?")
             params.append(f"%{threat_value}%")
         if severity is not None:
             conditions.append("threats.severity = ?")
             params.append(severity)
         if source is not None:
-            conditions.append("LOWER(threats.source) LIKE LOWER(?)")
+            conditions.append("threats.source LIKE ?")
             params.append(f"%{source}%")
         where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
         sql = f"{SELECT_WITH_USER}{where} ORDER BY threats.date_added DESC, threats.threat_id DESC"

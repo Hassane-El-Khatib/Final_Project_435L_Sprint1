@@ -7,6 +7,7 @@ from flask import g, request
 
 from common.app_factory import create_app, run_service
 from common.auth import deny, require_roles
+from common.cache import cache
 from common.clients import get_user, log_event, notify, notify_role
 from common.constants import (
     ADMIN,
@@ -83,6 +84,7 @@ def create_incident():
         "asset_id": asset_id,
         "status": "Open",
     })
+    cache.invalidate("assets")
     log_event(g.user["user_id"], "INCIDENT_CREATED",
               f"Incident {incident_id} '{title}' ({severity}, {category}) reported on asset {asset_id}",
               "Critical" if severity == "Critical" else "Information", "incidents")
@@ -186,6 +188,7 @@ def update_incident_status(incident_id):
     if new_status == "Resolved":
         changes["resolved_at"] = now
     incidents.update(incident_id, changes)
+    cache.invalidate("assets")
     log_event(g.user["user_id"], "INCIDENT_STATUS_CHANGED",
               f"Incident {incident_id}: {incident.status} -> {new_status}", "Information", "incidents")
     notify(incident.reporter_id, "Your incident status changed",

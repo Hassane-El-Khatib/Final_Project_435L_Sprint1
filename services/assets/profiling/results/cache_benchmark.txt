@@ -1,0 +1,11 @@
+Cache benchmark (assets and vulnerabilities services)
+Backend: local-memory, TTL 60 s, 30 misses and 30 hits per URL
+
+request                          miss ms    hit ms   faster
+asset detail                       1.934     0.341     5.7x
+search by department               3.936     0.348    11.3x
+list inactive assets               8.339     0.373    22.3x
+vulnerabilities of an asset        1.889     0.349     5.4x
+
+Table sizes: action_history=5, assets=5008, incidents=20004, investigation_notes=1, notifications=3, playbooks=2, response_actions=9, schema_migrations=2, threats=8, users=8, vulnerabilities=20005
+Counters: {'backend': 'local-memory', 'enabled': True, 'ttl_seconds': 60, 'hits': 120, 'misses': 120, 'bypasses': 0, 'invalidations': 240, 'hit_ratio': 0.5}

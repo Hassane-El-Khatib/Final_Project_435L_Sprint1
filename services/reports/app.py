@@ -10,9 +10,11 @@ from common.auth import require_roles
 from common.constants import ADMIN, AUDITOR
 from common.responses import success
 from common.validators import Validator
+from services.reports.analytics import blueprint as analytics_blueprint
 from services.reports.builder import ReportBuilder
 
 app = create_app("reports")
+app.register_blueprint(analytics_blueprint)
 builder = ReportBuilder()
 
 

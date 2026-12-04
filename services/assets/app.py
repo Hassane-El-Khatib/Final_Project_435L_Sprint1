@@ -186,10 +186,13 @@ def get_asset(asset_id):
     Returns the asset with its owner, related incidents and related vulnerabilities.
     Developed by: Yehia Afesh
     """
-    asset = find_asset_or_404(asset_id)
+    details = assets.get_details(asset_id)
+    if details is None:
+        raise NotFoundError(f"Asset {asset_id} not found")
+    asset, related_incidents, related_vulnerabilities = details
     data = asset.to_dict()
-    data["related_incidents"] = assets.related_incidents(asset_id)
-    data["related_vulnerabilities"] = assets.related_vulnerabilities(asset_id)
+    data["related_incidents"] = related_incidents
+    data["related_vulnerabilities"] = related_vulnerabilities
     return success(data, "Asset retrieved successfully")
 
 

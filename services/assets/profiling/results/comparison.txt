@@ -1,0 +1,14 @@
+Before/after comparison for the assets service
+Same workload, repeated 20 times, same data set.
+
+request                                 before ms  after ms   change
+asset detail                               34.462     3.053   -91.1%
+search by name                             13.472     5.086   -62.2%
+search by department                       14.972     5.698   -61.9%
+search by ip                                9.195     3.262   -64.5%
+list inactive assets                       33.716    11.550   -65.7%
+
+cProfile function calls : 421841 -> 398081 (-5.6%)
+cProfile total time (s) : 1.7347 -> 0.7608
+tracemalloc peak (KiB)  : 1581.4 -> 1581.9
+RSS peak (MiB)          : 54.1 -> 52.75

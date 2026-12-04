@@ -1,0 +1,62 @@
+Service: assets   Label: after   Tool: memory_profiler and tracemalloc
+Python 3.12.1 on Windows-11-10.0.26300-SP0 (16 CPUs), SQLite 3.43.1
+Workload repeated 20 times; table sizes: action_history=5, assets=5008, incidents=20004, investigation_notes=1, notifications=3, playbooks=2, response_actions=9, schema_migrations=1, threats=8, users=8, vulnerabilities=20005
+
+tracemalloc peak for one pass : 1581.9 KiB
+RSS at start / peak (MiB)     : 52.62 / 52.75
+
+Filename: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\services\assets\repository.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    43   52.754 MiB   52.754 MiB           3       def search_assets(self, name=None, asset_type=None, ip=None, department=None, criticality=None,
+    44                                                               status=None):
+    45                                                 """Return assets matching every given filter (AND); name is a partial match."""
+    46   52.754 MiB    0.000 MiB           3           conditions = []
+    47   52.754 MiB    0.000 MiB           3           params = []
+    48   52.754 MiB    0.000 MiB           3           if name is not None:
+    49   52.754 MiB    0.000 MiB           1               conditions.append("LOWER(assets.asset_name) LIKE LOWER(?)")
+    50   52.754 MiB    0.000 MiB           1               params.append(f"%{name}%")
+    51   52.754 MiB    0.000 MiB           3           if asset_type is not None:
+    52                                                     conditions.append("assets.asset_type = ?")
+    53                                                     params.append(asset_type)
+    54   52.754 MiB    0.000 MiB           3           if ip is not None:
+    55   52.754 MiB    0.000 MiB           1               conditions.append("assets.ip_address = ?")
+    56   52.754 MiB    0.000 MiB           1               params.append(ip)
+    57   52.754 MiB    0.000 MiB           3           if department is not None:
+    58   52.754 MiB    0.000 MiB           1               conditions.append("LOWER(assets.department) = LOWER(?)")
+    59   52.754 MiB    0.000 MiB           1               params.append(department)
+    60   52.754 MiB    0.000 MiB           3           if criticality is not None:
+    61   52.754 MiB    0.000 MiB           1               conditions.append("assets.criticality = ?")
+    62   52.754 MiB    0.000 MiB           1               params.append(criticality)
+    63   52.754 MiB    0.000 MiB           3           if status is not None:
+    64                                                     conditions.append("assets.status = ?")
+    65                                                     params.append(status)
+    66   52.754 MiB    0.000 MiB           3           where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
+    67   52.754 MiB    0.000 MiB           3           return self.fetch_all(f"{SELECT_WITH_OWNER}{where} ORDER BY assets.asset_id", tuple(params))
+
+
+Filename: C:\Users\user\OneDrive\Desktop\AUB\E4\EECE435L\Sprint1\Final_Project_435L_Sprint1\services\assets\repository.py
+
+Line #    Mem usage    Increment  Occurrences   Line Contents
+=============================================================
+    69   52.754 MiB   52.754 MiB           4       def get_details(self, asset_id):
+    70                                                 """Return (asset, related_incidents, related_vulnerabilities) using one connection, or None.
+    71                                         
+    72                                                 Sprint II optimisation: the asset page used three separate connections, and finding the
+    73                                                 incidents of one asset scanned the whole incidents table. Now the three queries share one
+    74                                                 connection and migration 010 adds an index on incidents(asset_id).
+    75                                                 """
+    76   52.754 MiB   -0.016 MiB           8           with Database.session() as connection:
+    77   52.758 MiB    0.016 MiB           4               row = connection.execute(f"{SELECT_WITH_OWNER} WHERE assets.asset_id = ?", (asset_id,)).fetchone()
+    78   52.758 MiB    0.000 MiB           4               if row is None:
+    79                                                         return None
+    80   52.758 MiB    0.000 MiB          12               incidents = connection.execute(
+    81   52.758 MiB    0.000 MiB           4                   "SELECT incident_id, title, severity, status FROM incidents WHERE asset_id = ? ORDER BY incident_id",
+    82   52.758 MiB    0.000 MiB           8                   (asset_id,)).fetchall()
+    83   52.758 MiB    0.000 MiB          12               vulnerabilities = connection.execute(
+    84   52.758 MiB    0.000 MiB           4                   "SELECT vulnerability_id, cve_id, title, severity, status FROM vulnerabilities "
+    85   52.758 MiB    0.000 MiB           8                   "WHERE asset_id = ? ORDER BY vulnerability_id", (asset_id,)).fetchall()
+    86   52.754 MiB    0.000 MiB          32           return Asset.from_row(row), [dict(r) for r in incidents], [dict(r) for r in vulnerabilities]
+
+

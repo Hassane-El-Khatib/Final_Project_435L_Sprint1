@@ -66,6 +66,25 @@ class AssetRepository(BaseRepository):
         where = f" WHERE {' AND '.join(conditions)}" if conditions else ""
         return self.fetch_all(f"{SELECT_WITH_OWNER}{where} ORDER BY assets.asset_id", tuple(params))
 
+    def get_details(self, asset_id):
+        """Return (asset, related_incidents, related_vulnerabilities) using one connection, or None.
+
+        Sprint II optimisation: the asset page used three separate connections, and finding the
+        incidents of one asset scanned the whole incidents table. Now the three queries share one
+        connection and migration 010 adds an index on incidents(asset_id).
+        """
+        with Database.session() as connection:
+            row = connection.execute(f"{SELECT_WITH_OWNER} WHERE assets.asset_id = ?", (asset_id,)).fetchone()
+            if row is None:
+                return None
+            incidents = connection.execute(
+                "SELECT incident_id, title, severity, status FROM incidents WHERE asset_id = ? ORDER BY incident_id",
+                (asset_id,)).fetchall()
+            vulnerabilities = connection.execute(
+                "SELECT vulnerability_id, cve_id, title, severity, status FROM vulnerabilities "
+                "WHERE asset_id = ? ORDER BY vulnerability_id", (asset_id,)).fetchall()
+        return Asset.from_row(row), [dict(r) for r in incidents], [dict(r) for r in vulnerabilities]
+
     def related_incidents(self, asset_id):
         """Return a short summary of every incident affecting the asset."""
         sql = ("SELECT incident_id, title, severity, status FROM incidents "

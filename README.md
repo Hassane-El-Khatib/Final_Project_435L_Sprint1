@@ -4,7 +4,7 @@ A backend that lets an organisation record and investigate cybersecurity inciden
 
 It is made of **nine independent Flask REST services**. They share one SQLite database, protect every route with **JWT authentication and role-based access control**, and call each other over HTTP.
 
-> EECE 435L – Software Tools Lab, Final Project, Sprint I
+> EECE 435L – Software Tools Lab, Final Project, Sprints I and II
 > **Team:** Hassane El Khatib · Yehia Afesh · Abdul Rahman Habbal
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
@@ -18,6 +18,7 @@ It is made of **nine independent Flask REST services**. They share one SQLite da
 
 ## Contents
 
+- [Sprint II at a glance](#sprint-ii-at-a-glance)
 - [Highlights](#highlights)
 - [Architecture](#architecture)
 - [Services and who built them](#services-and-who-built-them)
@@ -32,6 +33,67 @@ It is made of **nine independent Flask REST services**. They share one SQLite da
 - [Development conventions](#development-conventions)
 - [Team](#team)
 - [License](#license)
+
+---
+
+## Sprint II at a glance
+
+Sprint I is preserved unchanged under the tag **`sprint1-final`**. Sprint II was developed on the branch **`sprint2`**, on top of the same code, with one feature branch and pull request per member.
+
+```bash
+git checkout sprint1-final   # the code exactly as submitted for Sprint I
+git checkout sprint2         # Sprint I + the Sprint II engineering work
+```
+
+| Requirement | Where |
+|---|---|
+| PyBuilder and Makefile per service | `services/<name>/build.py`, `services/<name>/Makefile` (`make build`, `make test`, `make coverage`, `make package`, `make clean` ...) |
+| Pytest suites per service (430+ tests, controlled test database) | `services/<name>/tests/`, shared fixtures in `conftest.py` |
+| Docker image per service, Compose, network and volume | `services/<name>/Dockerfile`, `docker-compose.yml` |
+| CPU, line, memory and coverage profiling with before/after results | `services/<name>/profiling/workload.py`, `tools/profiling.py`, results in `services/<name>/profiling/results/` |
+| Consistent HTTP status codes 400, 401, 403, 404, 500, 503 | `common/errors.py`, `common/db.py`, `common/responses.py` |
+
+| Professional enhancement | Owner | Services |
+|---|---|---|
+| Health and readiness checks (`/health`, `/ready`) | Hassane El Khatib | all nine |
+| Rate limiting and throttling | Hassane El Khatib | users (login, MFA login, register), logs (search) |
+| Multi-factor authentication (TOTP) | Hassane El Khatib | users |
+| Caching (Redis or in-memory) | Yehia Afesh | assets, vulnerabilities (incidents invalidates) |
+| Database indexing | Yehia Afesh | assets, incidents, vulnerabilities |
+| Saved investigations / favorites | Yehia Afesh | incidents (`/saved-items`) |
+| External threat-intelligence feed | Abdul Rahman Habbal | threats (`/threats/<id>/enrich`, `/threats/feed/lookup`) |
+| Circuit breaker | Abdul Rahman Habbal | threats → feed (`/threats/feed/status`) |
+| Security data analytics | Abdul Rahman Habbal | reports (`/reports/analytics/...`) |
+
+### Run everything with Docker
+
+```bash
+cp .env.example .env          # then replace the secrets
+docker compose up -d --build  # 9 services + Redis + mock threat feed
+docker compose ps             # all containers "healthy"
+```
+
+Host ports `8001`–`8009` map to the container ports `5001`–`5009` (`8010` is the mock threat feed). The database lives in the `sidrms-data` volume and survives `docker compose down` (use `docker compose down -v` to start from scratch).
+
+### Build, test and profile one service
+
+```bash
+pip install -r requirements-dev.txt
+cd services/users
+make test          # pytest
+make coverage      # pytest-cov report
+make build         # PyBuilder: dependencies, tests with coverage, sdist + wheel
+make profile LABEL=before
+```
+
+### Error bodies
+
+Every error from every service has the same shape. Unexpected errors return only an `error_id`; the traceback is in the service log under that id.
+
+```json
+{"status": "error", "code": 503, "error": "Service Unavailable",
+ "message": "Database is temporarily unavailable, please retry later", "path": "/users"}
+```
 
 ---
 
@@ -158,7 +220,7 @@ Database ready: .../database/sidrms.db
 All available services started. Press Ctrl+C to stop.
 ```
 
-Press **Ctrl+C** to stop every service. Run `python -m database.init_db --reset` at any time to go back to the clean sample data.
+Press **Ctrl+C** to stop every service. `python main.py users logs` starts only the named services and `python main.py --without users` starts all but the named ones (useful to demonstrate 503 Service Unavailable). Run `python -m database.init_db --reset` at any time to go back to the clean sample data.
 
 > Opening `http://127.0.0.1:5001/` in a browser returns `404 Route not found`. That is expected: there is no home page, only the API routes listed above.
 
@@ -170,6 +232,13 @@ Press **Ctrl+C** to stop every service. Run `python -m database.init_db --reset`
 | `SERVICE_KEY` | example value | Shared key for internal service-to-service calls |
 | `DB_PATH` | `database/sidrms.db` | SQLite file shared by all services |
 | `JWT_EXPIRY_MINUTES` | `60` | Token lifetime |
+| `APP_ENV` | `development` | `production` refuses to start with the example secrets |
+| `DB_TIMEOUT_SECONDS` / `SERVICE_TIMEOUT_SECONDS` | `5` / `3` | How long to wait for the database / another service before answering 503 |
+| `FAULT_INJECTION` | `false` | `true` lets the `X-Fault-Injection: 500` header simulate an unexpected error (demonstrations only) |
+| `RATE_LIMIT_*` | see `.env.example` | Requests allowed per window, e.g. `RATE_LIMIT_LOGIN=5/60` |
+| `TRUST_PROXY_HEADERS` | `false` | `true` only behind a trusted reverse proxy: the rate limits then use the first `X-Forwarded-For` address instead of the connection address |
+| `CACHE_ENABLED`, `CACHE_TTL_SECONDS`, `REDIS_URL` | `true`, `60`, unset | Response cache (in-memory without `REDIS_URL`) |
+| `THREAT_FEED_URL`, `THREAT_FEED_API_KEY`, `FEED_BREAKER_*` | see `.env.example` | External threat feed and its circuit breaker |
 
 `.env`, the database file and `venv/` are git-ignored and must never be committed.
 
@@ -437,43 +506,41 @@ npx newman run postman/Sprint1.postman_collection.json -e postman/Sprint1_Local.
 ```text
 Final_Project_435L_Sprint1/
 ├── main.py                     # starts all nine services, Ctrl+C stops them
-├── requirements.txt
+├── docker-compose.yml          # Sprint II: all services, Redis, mock feed, network, volume
+├── requirements.txt            # runtime dependencies
+├── requirements-dev.txt        # Sprint II: pytest, pytest-cov, PyBuilder, profilers
+├── pytest.ini, .coveragerc, conftest.py, testsupport/   # test configuration and shared fixtures
 ├── .env.example                # copy to .env
-├── c_db.py                     # helper that prints tables and report checks
 ├── common/                     # shared by every service
-│   ├── config.py               # ports, URLs, secrets from .env
-│   ├── constants.py            # roles, allowed values, status workflows
-│   ├── db.py                   # SQLite connection (foreign keys, WAL)
-│   ├── base_repository.py      # parameterised CRUD and search, inherited by all repositories
-│   ├── auth.py                 # bcrypt, JWT, @require_roles, deny()
-│   ├── validators.py           # Validator: body, required fields, email, IP, enums, transitions...
-│   ├── errors.py               # typed exceptions + JSON error handlers
-│   ├── responses.py            # standard success response
-│   ├── clients.py              # log_event, notify, notify_role, get_user
-│   ├── app_factory.py          # create_app / run_service
-│   └── dev_token.py            # make a test token without logging in
+│   ├── config.py               # ports, URLs, secrets and timeouts from the environment
+│   ├── db.py                   # SQLite connection; an unreachable database becomes 503
+│   ├── errors.py, responses.py # typed exceptions, one JSON error format, 500 with error_id
+│   ├── health.py               # /health and /ready (Hassane El Khatib)
+│   ├── rate_limit.py           # sliding-window limiter (Hassane El Khatib)
+│   ├── cache.py                # response cache (Yehia Afesh)
+│   ├── circuit_breaker.py      # circuit breaker (Abdul Rahman Habbal)
+│   └── auth.py, validators.py, base_repository.py, clients.py, constants.py, app_factory.py
 ├── database/
-│   ├── schema.sql              # 11 tables, keys, constraints, triggers
-│   ├── seed.sql                # sample data with fixed ids
-│   └── init_db.py              # python -m database.init_db --reset
-├── services/
-│   └── <service>/              # users, assets, incidents, threats, logs,
-│       ├── models.py           # reports, vulnerabilities, notifications, playbooks
-│       ├── repository.py
-│       └── app.py
-├── postman/
-│   ├── Sprint1.postman_collection.json
-│   └── Sprint1_Local.postman_environment.json
+│   ├── schema.sql, seed.sql    # Sprint I schema and sample data (unchanged)
+│   ├── migrations/             # Sprint II changes as numbered SQL files
+│   ├── benchmarks/             # index benchmark (Yehia Afesh)
+│   └── init_db.py              # --reset, --if-missing, --migrate
+├── services/<service>/
+│   ├── app.py, models.py, repository.py
+│   ├── build.py, Makefile, Dockerfile
+│   ├── tests/                  # pytest suite
+│   └── profiling/              # workload.py and results/
+├── external/mock_threat_feed/  # mock external provider (Abdul Rahman Habbal)
+├── tools/                      # profiling harness, PyBuilder helpers, db_outage, totp_code, clean
+├── postman/                    # Sprint1 and Sprint2 collections and environments
 └── docs/
-    ├── architecture.png
-    └── erd.png
 ```
 
 ---
 
 ## Development conventions
 
-- **Responses:** success is `{"status": "success", "message", "count"?, "data"}` and errors are `{"status": "error", "message"}`.
+- **Responses:** success is `{"status": "success", "message", "count"?, "data"}` and errors are `{"status": "error", "code", "error", "message", "path", "errors"?}`.
 - **Every service has the same layout:**
   - `models.py` holds the entity classes, with `from_row` and `to_dict`;
   - `repository.py` holds a subclass of `BaseRepository`;

@@ -1,0 +1,2513 @@
+{
+  "info": {
+    "name": "Sprint2_AbdulRahman",
+    "description": "Sprint II requests of Abdul Rahman Habbal: HTTP status codes of the threats, reports and playbooks services, external threat feed, circuit breaker and analytics.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 Auth helpers (run first)",
+      "description": "Log in once per role and store the tokens in the environment.",
+      "item": [
+        {
+          "name": "Login helper - admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('admin_token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/login",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Stores a token for the other requests. Run this folder first.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"admin\",\n    \"password\": \"Admin@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login helper - analyst1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('analyst_token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/login",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Stores a token for the other requests. Run this folder first.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"analyst1\",\n    \"password\": \"Analyst@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login helper - analyst2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('analyst2_token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/login",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Stores a token for the other requests. Run this folder first.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"analyst2\",\n    \"password\": \"Analyst@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login helper - auditor1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('auditor_token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/login",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Stores a token for the other requests. Run this folder first.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"auditor1\",\n    \"password\": \"Auditor@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login helper - employee1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('employee_token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{users_url}}/users/login",
+              "host": [
+                "{{users_url}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Stores a token for the other requests. Run this folder first.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"employee1\",\n    \"password\": \"Employee@1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 Threats - HTTP status codes",
+      "description": "Requirement 5 for the threats service.",
+      "item": [
+        {
+          "name": "Abdul Rahman Habbal - Threats - 400 Bad Request - invalid IP address [S2C-01]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"threat_type\": \"IP Address\",\n    \"threat_value\": \"999.1.1.1\",\n    \"description\": \"Invalid indicator\",\n    \"severity\": \"High\",\n    \"source\": \"Internal SOC\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Threats - 401 Unauthorized - no token [S2C-02]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{threats_url}}/threats",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Threats - 403 Forbidden - regular user lists threats [S2C-03]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Threats - 404 Not Found - unknown threat [S2C-04]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats/999999",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats",
+                "999999"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Threats - 500 Internal Server Error - fault injection [S2C-05]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 500', () => pm.response.to.have.status(500));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});",
+                  "pm.test('No internal details are exposed', () => {",
+                  "    const text = pm.response.text();",
+                  "    ['Traceback', 'Simulated', 'DB_PATH', 'sqlite', '.py'].forEach(word => pm.expect(text).to.not.include(word));",
+                  "    pm.expect(pm.response.json().error_id).to.match(/^[0-9a-f]{12}$/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "X-Fault-Injection",
+                "value": "500"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Reports - HTTP status codes",
+      "description": "Requirement 5 for the reports service.",
+      "item": [
+        {
+          "name": "Abdul Rahman Habbal - Reports - 400 Bad Request - unexpected query parameter [S2C-06]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{reports_url}}/reports/summary?format=csv",
+              "host": [
+                "{{reports_url}}"
+              ],
+              "path": [
+                "reports",
+                "summary"
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "csv"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Reports - 401 Unauthorized - no token [S2C-07]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{reports_url}}/reports/summary",
+              "host": [
+                "{{reports_url}}"
+              ],
+              "path": [
+                "reports",
+                "summary"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Reports - 403 Forbidden - analyst generates a report [S2C-08]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{reports_url}}/reports/summary",
+              "host": [
+                "{{reports_url}}"
+              ],
+              "path": [
+                "reports",
+                "summary"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Reports - 404 Not Found - unknown report [S2C-09]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{reports_url}}/reports/budget",
+              "host": [
+                "{{reports_url}}"
+              ],
+              "path": [
+                "reports",
+                "budget"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Reports - 500 Internal Server Error - fault injection [S2C-10]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 500', () => pm.response.to.have.status(500));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});",
+                  "pm.test('No internal details are exposed', () => {",
+                  "    const text = pm.response.text();",
+                  "    ['Traceback', 'Simulated', 'DB_PATH', 'sqlite', '.py'].forEach(word => pm.expect(text).to.not.include(word));",
+                  "    pm.expect(pm.response.json().error_id).to.match(/^[0-9a-f]{12}$/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "X-Fault-Injection",
+                "value": "500"
+              }
+            ],
+            "url": {
+              "raw": "{{reports_url}}/reports/summary",
+              "host": [
+                "{{reports_url}}"
+              ],
+              "path": [
+                "reports",
+                "summary"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Playbooks - HTTP status codes",
+      "description": "Requirement 5 for the playbooks service.",
+      "item": [
+        {
+          "name": "Abdul Rahman Habbal - Playbooks - 400 Bad Request - nothing to update [S2C-11]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{playbooks_url}}/actions/2/status",
+              "host": [
+                "{{playbooks_url}}"
+              ],
+              "path": [
+                "actions",
+                "2",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"note\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Playbooks - 401 Unauthorized - no token [S2C-12]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{playbooks_url}}/playbooks",
+              "host": [
+                "{{playbooks_url}}"
+              ],
+              "path": [
+                "playbooks"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Playbooks - 403 Forbidden - regular user opens a playbook [S2C-13]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{playbooks_url}}/playbooks/1",
+              "host": [
+                "{{playbooks_url}}"
+              ],
+              "path": [
+                "playbooks",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Playbooks - 404 Not Found - unknown playbook [S2C-14]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{playbooks_url}}/playbooks/999999",
+              "host": [
+                "{{playbooks_url}}"
+              ],
+              "path": [
+                "playbooks",
+                "999999"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Playbooks - 500 Internal Server Error - fault injection [S2C-15]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 500', () => pm.response.to.have.status(500));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});",
+                  "pm.test('No internal details are exposed', () => {",
+                  "    const text = pm.response.text();",
+                  "    ['Traceback', 'Simulated', 'DB_PATH', 'sqlite', '.py'].forEach(word => pm.expect(text).to.not.include(word));",
+                  "    pm.expect(pm.response.json().error_id).to.match(/^[0-9a-f]{12}$/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "X-Fault-Injection",
+                "value": "500"
+              }
+            ],
+            "url": {
+              "raw": "{{playbooks_url}}/playbooks",
+              "host": [
+                "{{playbooks_url}}"
+              ],
+              "path": [
+                "playbooks"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 External threat-intelligence feed (enhancement)",
+      "description": "Professional enhancement: External Threat-Intelligence Feed. The mock feed must be running.",
+      "item": [
+        {
+          "name": "Abdul Rahman Habbal - Feed - reset the circuit (start of the demo) [S2C-16]",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({url: pm.environment.get('feed_url') + '/admin/mode', method: 'POST',",
+                  "    header: {'Content-Type': 'application/json', 'X-API-Key': pm.environment.get('feed_api_key')},",
+                  "    body: {mode: 'raw', raw: JSON.stringify({mode: 'normal'})}}, () => {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats/feed/reset",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats",
+                "feed",
+                "reset"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Feed - enrich threat 2 from the external feed [S2C-17]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "const result = pm.response.json().data;",
+                  "pm.test('Normalised and attributed', () => {",
+                  "    pm.expect(result.source).to.eql('MockTI Labs');",
+                  "    pm.expect(result.reputation).to.eql('malicious');",
+                  "    pm.expect(result.served_from).to.eql('live');",
+                  "});",
+                  "pm.test('External data sanitised', () => {",
+                  "    pm.expect(result.summary).to.not.include('<script>');",
+                  "    pm.expect(result.tags).to.not.include('<b>emotet</b>');",
+                  "    result.references.forEach(link => pm.expect(link).to.match(/^https:\\/\\//));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats/2/enrich",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats",
+                "2",
+                "enrich"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Feed - enrich threat 3 (phishing domain) [S2C-18]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats/3/enrich",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats",
+                "3",
+                "enrich"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Feed - look up an indicator that is not stored [S2C-19]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Benign', () => pm.expect(pm.response.json().data.reputation).to.eql('benign'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats/feed/lookup?threat_type=IP Address&value=192.0.2.10",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats",
+                "feed",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "threat_type",
+                  "value": "IP Address"
+                },
+                {
+                  "key": "value",
+                  "value": "192.0.2.10"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Feed - indicator unknown to the feed [S2C-20]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Not found', () => pm.expect(pm.response.json().data.found).to.be.false);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats/feed/lookup?threat_type=IP Address&value=192.0.2.99",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats",
+                "feed",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "threat_type",
+                  "value": "IP Address"
+                },
+                {
+                  "key": "value",
+                  "value": "192.0.2.99"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Feed - invalid value is rejected before calling the feed (400) [S2C-21]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats/feed/lookup?threat_type=Domain&value=http://bad/path",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats",
+                "feed",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "threat_type",
+                  "value": "Domain"
+                },
+                {
+                  "key": "value",
+                  "value": "http://bad/path"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Feed - unsupported indicator type (400) [S2C-22]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats/7/enrich",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats",
+                "7",
+                "enrich"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Feed - auditor cannot enrich (403) [S2C-23]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auditor_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats/2/enrich",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats",
+                "2",
+                "enrich"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Feed - unusable answer from the provider (502) [S2C-24]",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({url: pm.environment.get('feed_url') + '/admin/mode', method: 'POST',",
+                  "    header: {'Content-Type': 'application/json', 'X-API-Key': pm.environment.get('feed_api_key')},",
+                  "    body: {mode: 'raw', raw: JSON.stringify({mode: 'garbage'})}}, () => {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 502', () => pm.response.to.have.status(502));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats/feed/lookup?threat_type=IP Address&value=203.0.113.77",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats",
+                "feed",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "threat_type",
+                  "value": "IP Address"
+                },
+                {
+                  "key": "value",
+                  "value": "203.0.113.77"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Feed - back to normal [S2C-25]",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({url: pm.environment.get('feed_url') + '/admin/mode', method: 'POST',",
+                  "    header: {'Content-Type': 'application/json', 'X-API-Key': pm.environment.get('feed_api_key')},",
+                  "    body: {mode: 'raw', raw: JSON.stringify({mode: 'normal'})}}, () => {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats/feed/reset",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats",
+                "feed",
+                "reset"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Feed - slow provider, the call times out after 2 seconds (503) [S2C-45]",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({url: pm.environment.get('feed_url') + '/admin/mode', method: 'POST',",
+                  "    header: {'Content-Type': 'application/json', 'X-API-Key': pm.environment.get('feed_api_key')},",
+                  "    body: {mode: 'raw', raw: JSON.stringify({mode: 'slow'})}}, () => {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 503', () => pm.response.to.have.status(503));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});",
+                  "pm.test('Timed out, not waited for', () => {",
+                  "    pm.expect(pm.response.json().message).to.include('no answer within 2 seconds');",
+                  "    pm.expect(pm.response.responseTime).to.be.within(1500, 4500);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats/feed/lookup?threat_type=IP Address&value=203.0.113.45",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats",
+                "feed",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "threat_type",
+                  "value": "IP Address"
+                },
+                {
+                  "key": "value",
+                  "value": "203.0.113.45"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Feed - back to normal after the timeout demo [S2C-46]",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({url: pm.environment.get('feed_url') + '/admin/mode', method: 'POST',",
+                  "    header: {'Content-Type': 'application/json', 'X-API-Key': pm.environment.get('feed_api_key')},",
+                  "    body: {mode: 'raw', raw: JSON.stringify({mode: 'normal'})}}, () => {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats/feed/reset",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats",
+                "feed",
+                "reset"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Circuit breaker (enhancement)",
+      "description": "Professional enhancement: Circuit Breaker Pattern. Also shows 503 from the threats service.",
+      "item": [
+        {
+          "name": "Abdul Rahman Habbal - Breaker - CLOSED while the feed works [S2C-26]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('CLOSED', () => pm.expect(pm.response.json().data.state).to.eql('CLOSED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats/feed/status",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats",
+                "feed",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Breaker - feed down, failure 1 of 3 (503) [S2C-27]",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({url: pm.environment.get('feed_url') + '/admin/mode', method: 'POST',",
+                  "    header: {'Content-Type': 'application/json', 'X-API-Key': pm.environment.get('feed_api_key')},",
+                  "    body: {mode: 'raw', raw: JSON.stringify({mode: 'down'})}}, () => {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 503', () => pm.response.to.have.status(503));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats/feed/lookup?threat_type=Domain&value=secure-login-example.net",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats",
+                "feed",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "threat_type",
+                  "value": "Domain"
+                },
+                {
+                  "key": "value",
+                  "value": "secure-login-example.net"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Breaker - feed down, failure 2 of 3 (503) [S2C-28]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 503', () => pm.response.to.have.status(503));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats/feed/lookup?threat_type=Domain&value=secure-login-example.net",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats",
+                "feed",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "threat_type",
+                  "value": "Domain"
+                },
+                {
+                  "key": "value",
+                  "value": "secure-login-example.net"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Breaker - feed down, failure 3 of 3 (503) [S2C-29]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 503', () => pm.response.to.have.status(503));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats/feed/lookup?threat_type=Domain&value=secure-login-example.net",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats",
+                "feed",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "threat_type",
+                  "value": "Domain"
+                },
+                {
+                  "key": "value",
+                  "value": "secure-login-example.net"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Breaker - OPEN after three failures [S2C-30]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('OPEN', () => pm.expect(pm.response.json().data.state).to.eql('OPEN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats/feed/status",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats",
+                "feed",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Breaker - open circuit fails fast without calling the feed (503) [S2C-31]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 503', () => pm.response.to.have.status(503));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});",
+                  "pm.test('Retry-After header', () => pm.expect(Number(pm.response.headers.get('Retry-After'))).to.be.above(0));",
+                  "pm.test('Fast', () => pm.expect(pm.response.responseTime).to.be.below(500));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats/feed/lookup?threat_type=Domain&value=secure-login-example.net",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats",
+                "feed",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "threat_type",
+                  "value": "Domain"
+                },
+                {
+                  "key": "value",
+                  "value": "secure-login-example.net"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Breaker - fallback to the stored enrichment [S2C-32]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Served from fallback', () => pm.expect(pm.response.json().data.served_from).to.eql('fallback'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats/2/enrich",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats",
+                "2",
+                "enrich"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Breaker - HALF_OPEN after the recovery timeout [S2C-33]",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({url: pm.environment.get('feed_url') + '/admin/mode', method: 'POST',",
+                  "    header: {'Content-Type': 'application/json', 'X-API-Key': pm.environment.get('feed_api_key')},",
+                  "    body: {mode: 'raw', raw: JSON.stringify({mode: 'normal'})}}, () => {});",
+                  "const wait = (Number(pm.environment.get('breaker_recovery_seconds')) || 10) + 1;",
+                  "setTimeout(() => {}, wait * 1000);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('HALF_OPEN', () => pm.expect(pm.response.json().data.state).to.eql('HALF_OPEN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats/feed/status",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats",
+                "feed",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Waits breaker_recovery_seconds + 1 (set FEED_BREAKER_RECOVERY_SECONDS=10 in .env for the demo)."
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Breaker - successful trial call closes the circuit [S2C-34]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats/feed/lookup?threat_type=Domain&value=secure-login-example.net",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats",
+                "feed",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "threat_type",
+                  "value": "Domain"
+                },
+                {
+                  "key": "value",
+                  "value": "secure-login-example.net"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Breaker - CLOSED again, with the transition history [S2C-35]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "const result = pm.response.json().data;",
+                  "pm.test('CLOSED', () => pm.expect(result.state).to.eql('CLOSED'));",
+                  "pm.test('History OPEN -> HALF_OPEN -> CLOSED', () => {",
+                  "    const states = result.transitions.map(t => t.to);",
+                  "    pm.expect(states.slice(-3)).to.eql(['OPEN', 'HALF_OPEN', 'CLOSED']);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{threats_url}}/threats/feed/status",
+              "host": [
+                "{{threats_url}}"
+              ],
+              "path": [
+                "threats",
+                "feed",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Security analytics (enhancement)",
+      "description": "Professional enhancement: Security Data Analytics.",
+      "item": [
+        {
+          "name": "Abdul Rahman Habbal - Analytics - daily incident trend (30 days) [S2C-36]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('30 points', () => pm.expect(pm.response.json().data.series.length).to.eql(30));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{reports_url}}/reports/analytics/incident-trends?days=30",
+              "host": [
+                "{{reports_url}}"
+              ],
+              "path": [
+                "reports",
+                "analytics",
+                "incident-trends"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "30"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Analytics - weekly incident trend (12 weeks) [S2C-37]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{reports_url}}/reports/analytics/incident-trends?days=84&interval=week",
+              "host": [
+                "{{reports_url}}"
+              ],
+              "path": [
+                "reports",
+                "analytics",
+                "incident-trends"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "84"
+                },
+                {
+                  "key": "interval",
+                  "value": "week"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Analytics - invalid period (400) [S2C-38]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{reports_url}}/reports/analytics/incident-trends?days=400",
+              "host": [
+                "{{reports_url}}"
+              ],
+              "path": [
+                "reports",
+                "analytics",
+                "incident-trends"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "400"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Analytics - severity distribution [S2C-39]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auditor_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{reports_url}}/reports/analytics/severity-distribution",
+              "host": [
+                "{{reports_url}}"
+              ],
+              "path": [
+                "reports",
+                "analytics",
+                "severity-distribution"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Analytics - response times [S2C-40]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auditor_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{reports_url}}/reports/analytics/response-times",
+              "host": [
+                "{{reports_url}}"
+              ],
+              "path": [
+                "reports",
+                "analytics",
+                "response-times"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Analytics - top affected assets [S2C-41]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ranked by risk', () => {",
+                  "    const scores = pm.response.json().data.assets.map(a => a.risk_score);",
+                  "    pm.expect(scores).to.eql([...scores].sort((a, b) => b - a));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{analyst_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{reports_url}}/reports/analytics/top-assets?limit=3",
+              "host": [
+                "{{reports_url}}"
+              ],
+              "path": [
+                "reports",
+                "analytics",
+                "top-assets"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "3"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Analytics - regular users are refused (403) [S2C-42]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employee_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{reports_url}}/reports/analytics/top-assets",
+              "host": [
+                "{{reports_url}}"
+              ],
+              "path": [
+                "reports",
+                "analytics",
+                "top-assets"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "99 MANUAL - 503 when a dependency is down",
+      "description": "Not part of a collection run. Database offline (python -m tools.db_outage start) for the first request; users service stopped for the second.",
+      "item": [
+        {
+          "name": "Abdul Rahman Habbal - Reports - 503 Service Unavailable - database offline [S2C-43]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 503', () => pm.response.to.have.status(503));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{reports_url}}/reports/summary",
+              "host": [
+                "{{reports_url}}"
+              ],
+              "path": [
+                "reports",
+                "summary"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Abdul Rahman Habbal - Playbooks - 503 Service Unavailable - users service stopped [S2C-44]",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 503', () => pm.response.to.have.status(503));",
+                  "pm.test('Consistent error body', () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql('error');",
+                  "    pm.expect(body.code).to.eql(pm.response.code);",
+                  "    pm.expect(body).to.have.property('message');",
+                  "    pm.expect(body).to.have.property('path');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{playbooks_url}}/playbooks/2/actions",
+              "host": [
+                "{{playbooks_url}}"
+              ],
+              "path": [
+                "playbooks",
+                "2",
+                "actions"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"description\": \"Escalate to the mail provider\",\n    \"step_number\": 9,\n    \"assigned_user_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

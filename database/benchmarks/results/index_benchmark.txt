@@ -1,0 +1,55 @@
+Database indexing benchmark (migration 011_search_indexes.sql)
+SQLite 3.43.1; 20,000 assets, 100,000 incidents, 100,000 vulnerabilities; median of 50 alternating runs
+
+query                                                           rows  before ms  after ms  speed-up  index used?
+incidents by status only (GET /incidents?status=Open)          10080      60.14     58.81      1.0x  no - same plan, difference is noise
+incidents by severity only (GET /incidents?severity=Critical)   5026      39.25     47.57      0.8x  yes
+incidents by status and severity (Open + Critical)               505      14.80      4.54      3.3x  yes
+vulnerabilities by status (GET /vulnerabilities?status=Open)    9924      48.19     48.80      1.0x  no - same plan, difference is noise
+vulnerabilities by severity and status (search)                  519      12.92      3.51      3.7x  yes
+assets by criticality and type (search)                         1272       4.64      3.88      1.2x  yes
+assets by IP address (search)                                      1       1.99      0.01    149.6x  yes
+assets by department (search, case-insensitive)                 3227      10.32     10.18      1.0x  no - same plan, difference is noise
+assets by status (GET /assets?status=Inactive)                  2030       6.57      6.60      1.0x  no - same plan, difference is noise
+
+Write cost: inserting 1,000 incidents, 1,000 assets and 1,000 vulnerabilities takes 38.7 ms without and 55.4 ms with the indexes (+43%).
+
+Query plans
+-----------
+
+incidents by status only (GET /incidents?status=Open)
+  plan without index: SCAN incidents; CORRELATED SCALAR SUBQUERY 1; SEARCH n USING COVERING INDEX idx_notes_incident (incident_id=?); USE TEMP B-TREE FOR ORDER BY
+  plan with index   : SCAN incidents; CORRELATED SCALAR SUBQUERY 1; SEARCH n USING COVERING INDEX idx_notes_incident (incident_id=?); USE TEMP B-TREE FOR ORDER BY
+
+incidents by severity only (GET /incidents?severity=Critical)
+  plan without index: SCAN incidents; CORRELATED SCALAR SUBQUERY 1; SEARCH n USING COVERING INDEX idx_notes_incident (incident_id=?); USE TEMP B-TREE FOR ORDER BY
+  plan with index   : SEARCH incidents USING INDEX idx_incidents_severity_status (severity=?); CORRELATED SCALAR SUBQUERY 1; SEARCH n USING COVERING INDEX idx_notes_incident (incident_id=?); USE TEMP B-TREE FOR ORDER BY
+
+incidents by status and severity (Open + Critical)
+  plan without index: SCAN incidents; CORRELATED SCALAR SUBQUERY 1; SEARCH n USING COVERING INDEX idx_notes_incident (incident_id=?); USE TEMP B-TREE FOR ORDER BY
+  plan with index   : SEARCH incidents USING INDEX idx_incidents_severity_status (severity=? AND status=?); CORRELATED SCALAR SUBQUERY 1; SEARCH n USING COVERING INDEX idx_notes_incident (incident_id=?)
+
+vulnerabilities by status (GET /vulnerabilities?status=Open)
+  plan without index: SCAN vulnerabilities
+  plan with index   : SCAN vulnerabilities
+
+vulnerabilities by severity and status (search)
+  plan without index: SCAN vulnerabilities
+  plan with index   : SEARCH vulnerabilities USING INDEX idx_vulnerabilities_severity_status (severity=? AND status=?)
+
+assets by criticality and type (search)
+  plan without index: SCAN assets
+  plan with index   : SEARCH assets USING INDEX idx_assets_criticality_type (criticality=? AND asset_type=?)
+
+assets by IP address (search)
+  plan without index: SCAN assets
+  plan with index   : SEARCH assets USING INDEX idx_assets_ip (ip_address=?)
+
+assets by department (search, case-insensitive)
+  plan without index: SCAN assets
+  plan with index   : SCAN assets
+
+assets by status (GET /assets?status=Inactive)
+  plan without index: SCAN assets
+  plan with index   : SCAN assets
+
